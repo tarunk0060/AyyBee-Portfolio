@@ -67,7 +67,6 @@ function ProjectTile({ project, index, onOpen }: TileProps) {
             className="media"
             src={thumbSrc}
             alt=""
-            loading="lazy"
             decoding="async"
             onError={() => {
               // maxres thumbnails don't exist for every video: fall back once.

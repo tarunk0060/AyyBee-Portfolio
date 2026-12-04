@@ -64,7 +64,6 @@ export function ResultCard({ project, index }: { project: Project; index: number
           <img
             src={project.snapshot}
             alt={`Snapshot: ${project.title} — ${project.client}`}
-            loading="lazy"
             decoding="async"
             onError={() => setBroken(true)}
           />

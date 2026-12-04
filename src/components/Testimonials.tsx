@@ -32,7 +32,7 @@ function TestimonialsInner() {
                 <Quote className="testimonial__mark" size={28} aria-hidden />
                 <blockquote>{t.quote}</blockquote>
                 <figcaption>
-                  {t.avatar && <img src={t.avatar} alt="" loading="lazy" />}
+                  {t.avatar && <img src={t.avatar} alt="" />}
                   <span>
                     <strong>{t.name}</strong>
                     <span>{t.role}</span>

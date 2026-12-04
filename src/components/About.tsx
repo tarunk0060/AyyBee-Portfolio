@@ -19,7 +19,7 @@ export function About() {
           {portrait ? (
             // The supplied card already carries its own frame and caption, so it is shown as-is.
             <figure className="about__portrait about__portrait--photo chrome-wipe" data-reveal="wipe">
-              <img className="about__photo" src={portrait} alt={`${site.fullName}, ${site.brand}`} loading="lazy" />
+              <img className="about__photo" src={portrait} alt={`${site.fullName}, ${site.brand}`} />
             </figure>
           ) : (
             <>

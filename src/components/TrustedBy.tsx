@@ -29,7 +29,7 @@ function ClientItem({ client, hidden }: { client: Client; hidden?: boolean }) {
     <li className="client" aria-hidden={hidden || undefined}>
       <a href={client.href} target="_blank" rel="noreferrer" tabIndex={hidden ? -1 : undefined}>
         <span className="client__avatar">
-          {client.image ? <img src={client.image} alt="" loading="lazy" /> : <span>{initials(client.name)}</span>}
+          {client.image ? <img src={client.image} alt="" /> : <span>{initials(client.name)}</span>}
         </span>
         <span className="client__body">
           <span className="client__name">
