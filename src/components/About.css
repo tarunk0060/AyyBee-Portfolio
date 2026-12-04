@@ -1,0 +1,130 @@
+.about__grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.85fr) 1.15fr;
+  gap: clamp(40px, 7vw, 130px);
+  align-items: start;
+}
+.about__portrait-col {
+  position: sticky;
+  top: 110px;
+}
+.about__portrait {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 4 / 5;
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--bg-2);
+}
+/* Chrome hairline frame */
+.about__portrait::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(140deg, #fff, #555 30%, #111 50%, #bbb 70%, var(--accent));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.about__portrait .media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.about__placeholder {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  background:
+    radial-gradient(60% 50% at 50% 100%, rgba(255, 89, 31, 0.12), transparent 70%),
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 14px),
+    #0b0b0b;
+}
+.about__caption {
+  margin-top: 16px;
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.about__title {
+  margin-top: 22px;
+}
+.about__text {
+  margin-top: 36px;
+  display: grid;
+  gap: 20px;
+  max-width: 60ch;
+}
+.about__text p {
+  margin: 0;
+  font-size: clamp(18px, 1.5vw, 22px);
+  line-height: 1.55;
+  color: #cfcfcf;
+}
+.about__text p:first-child {
+  color: var(--text);
+}
+
+.about__philosophy {
+  margin: 56px 0 0;
+  border-top: 1px solid var(--line);
+}
+.about__philosophy > div {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 20px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+}
+.about__philosophy dt {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-2);
+  padding-top: 5px;
+}
+.about__philosophy dd {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+.about__socials {
+  list-style: none;
+  padding: 0;
+  margin: 40px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 32px;
+  color: var(--text-2);
+}
+.about__socials a:hover {
+  color: var(--text);
+}
+
+@media (max-width: 900px) {
+  .about__grid {
+    grid-template-columns: 1fr;
+  }
+  .about__portrait-col {
+    position: static;
+    max-width: 440px;
+  }
+  .about__philosophy > div {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}

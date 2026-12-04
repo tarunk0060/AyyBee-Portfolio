@@ -1,0 +1,155 @@
+.hero {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.hero__still,
+.hero__canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.hero__still {
+  background: #000000 url('/media/hero-fallback.jpg') center / cover no-repeat;
+  transition: opacity 1.2s var(--ease-out);
+}
+.hero__still.is-hidden {
+  opacity: 0;
+}
+
+.hero__canvas {
+  opacity: 0;
+  transition: opacity 1.4s var(--ease-out);
+}
+.hero__canvas.is-ready {
+  opacity: 1;
+}
+.hero__canvas canvas {
+  display: block;
+}
+
+/* A thin fade into the next section; the chrome stays bright to the frame edges. */
+.hero__vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 96%, var(--bg) 100%);
+}
+
+/* Reserved centre area for <HeroContent />. Empty by default. */
+.hero__content {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  padding: 120px var(--pad-x) 80px;
+  pointer-events: none;
+}
+.hero__content > * {
+  pointer-events: auto;
+}
+
+/* Portrait phones: crop the still to keep both corners in frame */
+@media (max-aspect-ratio: 4/5) {
+  /* Show each sculpture in its own corner instead of a centre crop */
+  .hero__still {
+    background:
+      url('/media/hero-fallback.jpg') left top / 230% auto no-repeat,
+      url('/media/hero-fallback.jpg') right bottom / 230% auto no-repeat,
+      #050505;
+  }
+}
+
+/* Right-hand intro: name, two-sentence line and the booking button. */
+.hero-intro {
+  justify-self: end;
+  align-self: center;
+  width: min(30rem, 38vw);
+  margin-right: 4vw;
+  transform: translateY(-6vh);
+  text-align: left;
+  color: #f2f2f2;
+}
+.hero-intro__name {
+  margin: 0 0 0.6em;
+  font-family: var(--font-sans);
+  font-size: clamp(1.8rem, 3.6vw, 3.2rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+.hero-intro__text {
+  margin: 0 0 1.6em;
+  max-width: 34ch;
+  font-size: clamp(0.95rem, 1.2vw, 1.1rem);
+  line-height: 1.5;
+  color: rgba(242, 242, 242, 0.78);
+}
+.hero-intro__cta {
+  pointer-events: auto;
+}
+
+/* Chrome figure, placed where the bust sits in the reference layout. */
+.hero-figure {
+  position: absolute;
+  left: 4.4%;
+  top: 56%;
+  width: 35%;
+  z-index: 1;
+  pointer-events: none;
+  animation: figure-in 1.6s var(--ease-out) both;
+}
+.hero-figure__tilt {
+  position: relative;
+  transform-style: preserve-3d;
+  transform: perspective(1200px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform 0.2s linear;
+  animation: figure-float 8s ease-in-out infinite;
+}
+/* The figure is keyed to transparency (background removed), zoomed 35% from its centre. */
+.hero-figure__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform: scale(1.35);
+  transform-origin: 50% 50%;
+}
+/* A soft light band that slowly crosses the figure. It is zoomed like the image and
+   masked by the figure's own alpha, so it only shows over the chrome. */
+.hero-figure__sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: scale(1.35);
+  transform-origin: 50% 50%;
+  -webkit-mask: url('/media/hero-figure.webp') center / 100% 100% no-repeat;
+  mask: url('/media/hero-figure.webp') center / 100% 100% no-repeat;
+  background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.22) 50%, transparent 62%);
+  background-size: 260% 100%;
+  mix-blend-mode: overlay;
+  animation: figure-sheen 7s ease-in-out infinite;
+}
+@keyframes figure-in {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes figure-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -10px; }
+}
+@keyframes figure-sheen {
+  0% { background-position: 120% 0; }
+  55%, 100% { background-position: -60% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-figure,
+  .hero-figure__tilt,
+  .hero-figure__sheen {
+    animation: none;
+  }
+}

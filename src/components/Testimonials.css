@@ -1,0 +1,60 @@
+.testimonials__title {
+  margin-top: 22px;
+}
+.testimonials__grid {
+  margin-top: clamp(48px, 6vw, 90px);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+}
+.testimonial {
+  margin: 0;
+  padding: 32px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.01));
+  box-shadow: 0 0 0 1px var(--line);
+  display: grid;
+  gap: 24px;
+  align-content: space-between;
+}
+.testimonial__mark {
+  color: var(--glow);
+}
+.testimonial blockquote {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+}
+.testimonial figcaption {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.testimonial figcaption img {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  filter: grayscale(1);
+}
+.testimonial figcaption > span {
+  display: grid;
+}
+.testimonial figcaption span span {
+  font-size: 14px;
+  color: var(--text-2);
+}
+.testimonial--video {
+  padding: 10px 10px 22px;
+}
+.testimonial--video video {
+  width: 100%;
+  border-radius: 12px;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+  background: #000;
+}
+.testimonial--video figcaption {
+  padding: 0 12px;
+}

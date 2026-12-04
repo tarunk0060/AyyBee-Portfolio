@@ -1,0 +1,51 @@
+import { useEffect } from 'react';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { Navigation } from './components/Navigation';
+import { Hero } from './components/Hero';
+import { TrustedBy } from './components/TrustedBy';
+import { ContentWins } from './components/ContentWins';
+import { SelectedWork } from './components/SelectedWork';
+import { Expertise } from './components/Expertise';
+import { EditingProcess } from './components/EditingProcess';
+import { About } from './components/About';
+import { Testimonials } from './components/Testimonials';
+import { ContactCTA } from './components/ContactCTA';
+import { Footer } from './components/Footer';
+import { GrainOverlay } from './components/GrainOverlay';
+import { useLenis } from './hooks/useLenis';
+import { useReducedMotion } from './hooks/useReducedMotion';
+
+export default function App() {
+  const reduced = useReducedMotion();
+  useLenis(!reduced);
+
+  // Images & fonts change layout after load: keep ScrollTrigger positions accurate.
+  useEffect(() => {
+    const refresh = () => ScrollTrigger.refresh();
+    window.addEventListener('load', refresh);
+    document.fonts?.ready.then(refresh).catch(() => undefined);
+    return () => window.removeEventListener('load', refresh);
+  }, []);
+
+  return (
+    <>
+      <a href="#work" className="skip-link">
+        Skip to content
+      </a>
+      <Navigation />
+      <main>
+        <Hero />
+        <EditingProcess />
+        <TrustedBy />
+        <ContentWins />
+        <SelectedWork />
+        <Expertise />
+        <About />
+        <Testimonials />
+        <ContactCTA />
+      </main>
+      <Footer />
+      <GrainOverlay />
+    </>
+  );
+}
