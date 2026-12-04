@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { SculptureDef } from './shapes';
-import { buildChromeGeometry } from './sdfMesh';
+import type { ChromeArrays } from './sdfMesh';
+import { getChromeArrays } from './chromeWorkerClient';
 import { createChromeMaterial } from './chromeMaterial';
 
 interface ChromeMeshProps {
@@ -10,6 +11,21 @@ interface ChromeMeshProps {
   quality: 'high' | 'low';
   /** false = reduced motion: a single still frame. */
   animate: boolean;
+  /** Called once the mesh has been built and is on screen. */
+  onReady?: () => void;
+}
+
+function toGeometry(a: ChromeArrays): THREE.BufferGeometry {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(a.position, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(a.normal, 3));
+  g.setAttribute('aFlow', new THREE.BufferAttribute(a.aFlow, 1));
+  g.setAttribute('aRadius', new THREE.BufferAttribute(a.aRadius, 1));
+  g.setAttribute('aFlowWeight', new THREE.BufferAttribute(a.aFlowWeight, 1));
+  g.setAttribute('aTangent', new THREE.BufferAttribute(a.aTangent, 3));
+  g.setIndex(new THREE.BufferAttribute(a.index, 1));
+  g.computeBoundingSphere();
+  return g;
 }
 
 /** Fixed moment shown when motion is off (a pleasing, mid-wave pose). */
@@ -19,15 +35,33 @@ const STILL_TIME = 4;
  * One liquid chrome sculpture, anchored to a viewport corner and scaled with the viewport.
  * Thick liquid waves flow along it (see chromeMaterial.ts).
  */
-export function ChromeMesh({ def, quality, animate }: ChromeMeshProps) {
+export function ChromeMesh({ def, quality, animate, onReady }: ChromeMeshProps) {
   const viewport = useThree((s) => s.viewport);
   const size = useThree((s) => s.size);
   const gl = useThree((s) => s.gl);
+  const invalidate = useThree((s) => s.invalidate);
 
-  const geometry = useMemo(() => buildChromeGeometry(def, quality === 'high' ? 4 : 7), [def, quality]);
+  // The mesh is built in a Web Worker (see chrome.worker.ts), so the main thread never blocks.
+  const [geometry, setGeometry] = useState<THREE.BufferGeometry | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    let built: THREE.BufferGeometry | null = null;
+    getChromeArrays(def.anchor, quality).then((arrays) => {
+      if (cancelled) return;
+      built = toGeometry(arrays);
+      setGeometry(built);
+      invalidate();
+      onReady?.();
+    });
+    return () => {
+      cancelled = true;
+      built?.dispose();
+    };
+    // onReady is a stable callback from the parent for the life of the scene.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [def.anchor, quality, invalidate]);
   const { material, uniforms } = useMemo(createChromeMaterial, []);
 
-  useEffect(() => () => geometry.dispose(), [geometry]);
   useEffect(() => () => material.dispose(), [material]);
 
   // Pointer tracking (fine pointers only, while animating). Hovering over the canvas
@@ -82,6 +116,7 @@ export function ChromeMesh({ def, quality, animate }: ChromeMeshProps) {
     return { x, y, unit };
   }, [viewport.width, viewport.height, size.width, def.anchor]);
 
+  if (!geometry) return null;
   return (
     <mesh geometry={geometry} material={material} position={[layout.x, layout.y, 0]} scale={layout.unit} frustumCulled={false} />
   );

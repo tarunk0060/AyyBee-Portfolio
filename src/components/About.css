@@ -37,6 +37,22 @@
   height: 100%;
   object-fit: cover;
 }
+/* Supplied card image: it carries its own frame, caption and edge, so no extra chrome here. */
+.about__portrait--photo {
+  aspect-ratio: auto;
+  background: none;
+  border-radius: 0;
+  overflow: visible;
+}
+.about__portrait--photo::before,
+.about__portrait--photo .chrome-wipe__edge {
+  display: none;
+}
+.about__photo {
+  display: block;
+  width: 100%;
+  height: auto;
+}
 .about__placeholder {
   display: grid;
   place-content: center;

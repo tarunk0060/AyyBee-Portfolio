@@ -40,14 +40,6 @@ export function Navigation() {
           <sup>®</sup>
         </a>
 
-        <nav className="nav__links" aria-label="Primary">
-          {navLinks.map((l) => (
-            <a key={l.href} href={l.href} className="nav__link" onClick={(e) => go(e, l.href)}>
-              <span data-text={l.label}>{l.label}</span>
-            </a>
-          ))}
-        </nav>
-
         <button
           className="nav__toggle"
           aria-expanded={open}

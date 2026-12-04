@@ -33,45 +33,45 @@ export const sculptures: SculptureDef[] = [
   {
     anchor: 'top-left',
     strands: [
-      // Main ribbon: leaves the left edge, pinches thin, swells into the shoulder under the
-      // top edge, then flattens into the fin.
+      // Main ribbon (traced from the AyyBee reference): a thick tail leaves the lower-left
+      // edge, rises and thins along a gentle S, drops into a small droplet bulge, then sweeps
+      // up and runs along just under the top edge towards the looped fin on the right.
       [
-        [-60, 430, -10, 46],
-        [5, 335, 0, 38],
-        [60, 262, 10, 29],
-        [120, 212, 15, 22],
-        [190, 180, 15, 17],
-        [260, 166, 15, 15],
-        [330, 158, 15, 20],
-        [385, 140, 15, 33],
-        [430, 100, 15, 43],
-        [485, 55, 10, 48],
-        [545, 30, 5, 42],
-        [625, 24, 0, 30],
-        [700, 30, 0, 26],
-        [760, 44, 0, 24],
+        [-70, 720, -10, 76],
+        [0, 600, -5, 72],
+        [66, 470, 0, 62],
+        [141, 375, 5, 50],
+        [233, 316, 10, 38],
+        [332, 283, 12, 30],
+        [432, 268, 14, 27],
+        [515, 277, 15, 31],
+        [586, 290, 15, 33],
+        [656, 252, 15, 36],
+        [723, 180, 12, 41],
+        [789, 110, 10, 44],
+        [873, 62, 6, 45],
+        [981, 40, 3, 46],
+        [1105, 32, 0, 46],
+        [1215, 30, 0, 44],
       ],
-      // Shoulder rising off the top edge.
+      // Fin, lower-left rim of the loop, running down to the tip.
       [
-        [470, 70, 5, 34],
-        [500, 20, 0, 36],
-        [520, -40, 0, 40],
+        [1215, 30, 0, 42],
+        [1250, 66, 0, 34],
+        [1300, 104, 0, 27],
+        [1350, 136, 0, 21],
+        [1413, 178, 0, 18],
+        [1467, 194, 0, 15],
       ],
-      // Fin, lower rim of the hole.
+      // Fin, upper and outer rim of the loop (partly above the top edge), closing at the tip.
       [
-        [745, 52, 0, 26],
-        [800, 82, 0, 25],
-        [845, 104, 0, 22],
-        [880, 121, 0, 16],
-      ],
-      // Fin, upper and outer rim of the hole, closing at the tip.
-      [
-        [745, 30, 0, 25],
-        [800, 12, 0, 22],
-        [850, 16, 0, 20],
-        [882, 48, 0, 17],
-        [890, 94, 0, 16],
-        [880, 121, 0, 16],
+        [1215, 30, 0, 42],
+        [1296, -6, 0, 32],
+        [1371, -24, 0, 26],
+        [1452, -6, 0, 21],
+        [1484, 66, 0, 16],
+        [1480, 146, 0, 15],
+        [1467, 194, 0, 15],
       ],
     ],
   },

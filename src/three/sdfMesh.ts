@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 import { REF_H, REF_W, toFrameUnits, type SculptureDef, type StrandPoint, type Vec3 } from './shapes';
 
 /**
@@ -194,11 +193,24 @@ function boxDistance(aMin: Vec3, aMax: Vec3, bMin: Vec3, bMax: Vec3): number {
   return Math.sqrt(sum);
 }
 
+/** Mesh data for one sculpture: plain typed arrays, so it can be built in a worker and transferred. */
+export interface ChromeArrays {
+  position: Float32Array;
+  normal: Float32Array;
+  aFlow: Float32Array;
+  aRadius: Float32Array;
+  aFlowWeight: Float32Array;
+  aTangent: Float32Array;
+  index: Uint32Array;
+}
+
 /**
- * Returns a geometry in frame units (1 unit = reference frame height), anchored to the
+ * Builds the mesh in frame units (1 unit = reference frame height), anchored to the
  * sculpture's viewport corner. `cell` is the grid spacing in reference pixels.
+ * Pure computation with no three.js dependency: it runs in a Web Worker (see chrome.worker.ts),
+ * so the 1–2 s build never blocks the main thread.
  */
-export function buildChromeGeometry(def: SculptureDef, cell: number): THREE.BufferGeometry {
+export function buildChromeArrays(def: SculptureDef, cell: number): ChromeArrays {
   const strands = def.strands.map((s) => toSegments(sampleStrand(s)));
 
   // Bounds, padded; trimmed on the off-screen sides the sculpture leaves through.
@@ -428,14 +440,13 @@ export function buildChromeGeometry(def: SculptureDef, cell: number): THREE.Buff
     }
   }
 
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.BufferAttribute(outPos, 3));
-  geometry.setAttribute('normal', new THREE.BufferAttribute(outNrm, 3));
-  geometry.setAttribute('aFlow', new THREE.BufferAttribute(outFlow, 1));
-  geometry.setAttribute('aRadius', new THREE.BufferAttribute(outRadius, 1));
-  geometry.setAttribute('aFlowWeight', new THREE.BufferAttribute(outWeight, 1));
-  geometry.setAttribute('aTangent', new THREE.BufferAttribute(outTangent, 3));
-  geometry.setIndex(new THREE.BufferAttribute(index, 1));
-  geometry.computeBoundingSphere();
-  return geometry;
+  return {
+    position: outPos,
+    normal: outNrm,
+    aFlow: outFlow,
+    aRadius: outRadius,
+    aFlowWeight: outWeight,
+    aTangent: outTangent,
+    index,
+  };
 }

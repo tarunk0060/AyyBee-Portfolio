@@ -12,6 +12,8 @@ import { Testimonials } from './components/Testimonials';
 import { ContactCTA } from './components/ContactCTA';
 import { Footer } from './components/Footer';
 import { GrainOverlay } from './components/GrainOverlay';
+import { Loader } from './components/Loader';
+import { whenIntroDone } from './lib/intro';
 import { useLenis } from './hooks/useLenis';
 import { useReducedMotion } from './hooks/useReducedMotion';
 
@@ -21,7 +23,8 @@ export default function App() {
 
   // Images & fonts change layout after load: keep ScrollTrigger positions accurate.
   useEffect(() => {
-    const refresh = () => ScrollTrigger.refresh();
+    // A refresh re-measures every section (heavy layout work): never during the intro animation.
+    const refresh = () => void whenIntroDone().then(() => ScrollTrigger.refresh());
     window.addEventListener('load', refresh);
     document.fonts?.ready.then(refresh).catch(() => undefined);
     return () => window.removeEventListener('load', refresh);
@@ -32,6 +35,7 @@ export default function App() {
       <a href="#work" className="skip-link">
         Skip to content
       </a>
+      <Loader />
       <Navigation />
       <main>
         <Hero />

@@ -63,4 +63,4 @@ export const vsl: { src: string | null; youtubeId: string | null; poster: string
  * About section portrait. Set to e.g. '/media/portrait.jpg' once a real photo is available.
  * While null, a clearly labelled placeholder is shown (no generated portrait).
  */
-export const portrait: string | null = '/media/about-portrait.png';
+export const portrait: string | null = '/media/about-portrait.webp';

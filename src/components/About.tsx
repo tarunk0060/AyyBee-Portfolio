@@ -16,21 +16,26 @@ export function About() {
     <section ref={ref} id="about" className="section about" aria-labelledby="about-title">
       <div className="container about__grid">
         <div className="about__portrait-col">
-          <figure className="about__portrait chrome-wipe" data-reveal="wipe">
-            <span className="chrome-wipe__edge" aria-hidden />
-            {portrait ? (
-              <img className="media" src={portrait} alt={`${site.fullName}, ${site.brand}`} loading="lazy" />
-            ) : (
-              <div className="about__placeholder media" role="img" aria-label="Portrait placeholder">
-                <ImageIcon size={26} aria-hidden />
-                <span>Portrait coming soon</span>
-              </div>
-            )}
-          </figure>
-          <p className="about__caption">
-            <span>{site.fullName}</span>
-            <span>{site.brand} — independent</span>
-          </p>
+          {portrait ? (
+            // The supplied card already carries its own frame and caption, so it is shown as-is.
+            <figure className="about__portrait about__portrait--photo chrome-wipe" data-reveal="wipe">
+              <img className="about__photo" src={portrait} alt={`${site.fullName}, ${site.brand}`} loading="lazy" />
+            </figure>
+          ) : (
+            <>
+              <figure className="about__portrait chrome-wipe" data-reveal="wipe">
+                <span className="chrome-wipe__edge" aria-hidden />
+                <div className="about__placeholder media" role="img" aria-label="Portrait placeholder">
+                  <ImageIcon size={26} aria-hidden />
+                  <span>Portrait coming soon</span>
+                </div>
+              </figure>
+              <p className="about__caption">
+                <span>{site.fullName}</span>
+                <span>{site.brand} — independent</span>
+              </p>
+            </>
+          )}
         </div>
 
         <div className="about__copy">

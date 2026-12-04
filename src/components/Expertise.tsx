@@ -3,10 +3,9 @@ import { ArrowUpRight } from 'lucide-react';
 import { capabilities } from '../config/content';
 import { site } from '../config/site';
 import { useSectionReveal } from '../animation/reveal';
-import { useReducedMotion } from '../hooks/useReducedMotion';
+import { useLiquidImage } from '../hooks/useLiquidImage';
 import { Eyebrow } from './ui/Eyebrow';
 import { RevealText } from './ui/RevealText';
-import { ChromeBlob } from './ui/ChromeBlob';
 import { MagneticButton } from './ui/MagneticButton';
 import './Expertise.css';
 
@@ -16,7 +15,10 @@ export function Expertise() {
   const listRef = useRef<HTMLOListElement>(null);
   const [active, setActive] = useState(0);
   const [blobY, setBlobY] = useState(0);
-  const reduced = useReducedMotion();
+  const coinRef = useRef<HTMLImageElement>(null);
+  const coinGlRef = useRef<HTMLCanvasElement>(null);
+  // The coin ripples and catches light under the cursor, like the hero chrome.
+  useLiquidImage(coinRef, coinGlRef, { radius: 0.05, bulge: 0.18, sheen: 0.8 });
   useSectionReveal(ref);
 
   const activate = (i: number, el: HTMLElement) => {
@@ -59,9 +61,11 @@ export function Expertise() {
           <div className="expertise__visual" aria-hidden>
             <div
               className="expertise__blob"
-              style={{ transform: `translateY(${blobY ? blobY - 140 : 0}px) rotate(${active * 38}deg)` }}
+              style={{ transform: `translateY(${blobY ? blobY - 140 : 0}px) perspective(900px) rotateY(${active * 360}deg)` }}
             >
-              <ChromeBlob animated={!reduced} />
+              {/* Each new row flips the coin a full turn as it slides to it. */}
+              <img ref={coinRef} className="expertise__coin" src="/media/coin.webp" alt="" decoding="async" draggable={false} />
+              <canvas ref={coinGlRef} className="expertise__coin" style={{ display: 'none' }} />
             </div>
           </div>
         </div>

@@ -1,14 +1,24 @@
 import { useEffect, useRef } from 'react';
 import { prefersReducedMotion } from '../hooks/useReducedMotion';
+import { useLiquidImage } from '../hooks/useLiquidImage';
 
 /**
  * Chrome figure in the hero, set where the bust sits in the reference layout.
  * Entrance fade, slow float, a light sheen sweeping across, and a gentle tilt toward the cursor.
- * Motion is disabled for reduced-motion users; the tilt is disabled on touch screens.
+ *
+ * The image is drawn through the liquid shader (useLiquidImage): a bulge with rippling rings
+ * follows the cursor, as on the chrome sculptures, plus a slow thick-liquid wobble. If WebGL is
+ * unavailable the plain image stays. Motion is off for reduced-motion users; the tilt is off
+ * on touch screens.
  */
 export function HeroFigure({ hostRef }: { hostRef: React.RefObject<HTMLElement> }) {
   const ref = useRef<HTMLDivElement>(null);
+  const imgRef = useRef<HTMLImageElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
+  useLiquidImage(imgRef, canvasRef);
+
+  // Tilt toward the cursor (fine pointers only).
   useEffect(() => {
     const el = ref.current;
     const host = hostRef.current;
@@ -42,8 +52,11 @@ export function HeroFigure({ hostRef }: { hostRef: React.RefObject<HTMLElement> 
   return (
     <div ref={ref} className="hero-figure" aria-hidden>
       <div className="hero-figure__tilt">
-        <img className="hero-figure__img" src="/media/hero-figure.webp" alt="" decoding="async" />
-        <span className="hero-figure__sheen" />
+        <div className="hero-figure__zoom">
+          <img ref={imgRef} className="hero-figure__img" src="/media/hero-figure.webp" alt="" decoding="async" />
+          <canvas ref={canvasRef} className="hero-figure__img hero-figure__gl" style={{ display: 'none' }} />
+          <span className="hero-figure__sheen" />
+        </div>
       </div>
     </div>
   );

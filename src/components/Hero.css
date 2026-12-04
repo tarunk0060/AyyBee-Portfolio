@@ -5,6 +5,8 @@
   min-height: 560px;
   overflow: hidden;
   background: var(--bg);
+  /* Lets the still size itself from the hero box (cqw / cqh), exactly like the 3D layout. */
+  container-type: size;
 }
 
 .hero__still,
@@ -13,9 +15,28 @@
   inset: 0;
 }
 
+/* The still is the live scene's first frame, one transparent piece per sculpture. Like the live
+   scene, each is pinned to its corner and scaled by the same unit as the 3D layout in
+   src/three/ChromeMesh.tsx (min(height, width / 1.78), with its narrow-screen rules), so on any
+   screen shape the still lines up with the live chrome and the hand-over is invisible.
+   Re-capture both pieces whenever src/three/shapes.ts changes. */
 .hero__still {
-  background: #000000 url('/media/hero-fallback.jpg') center / cover no-repeat;
-  transition: opacity 1.2s var(--ease-out);
+  --unit: min(100cqh, 100cqw / 1.78);
+  background:
+    url('/media/hero-still-top-left.webp') left top / auto calc(var(--unit) * 0.8181) no-repeat,
+    url('/media/hero-still-bottom-right.webp') right bottom / auto calc(var(--unit) * 0.4585) no-repeat,
+    #000000;
+  transition: opacity 0.5s var(--ease-out);
+}
+@media (max-width: 1023px) and (max-aspect-ratio: 6/5) {
+  .hero__still {
+    --unit: 85cqw;
+  }
+}
+@media (max-width: 1023px) and (max-aspect-ratio: 4/5) {
+  .hero__still {
+    --unit: 130cqw;
+  }
 }
 .hero__still.is-hidden {
   opacity: 0;
@@ -23,7 +44,7 @@
 
 .hero__canvas {
   opacity: 0;
-  transition: opacity 1.4s var(--ease-out);
+  transition: opacity 0.5s var(--ease-out);
 }
 .hero__canvas.is-ready {
   opacity: 1;
@@ -54,52 +75,53 @@
   pointer-events: auto;
 }
 
-/* Portrait phones: crop the still to keep both corners in frame */
-@media (max-aspect-ratio: 4/5) {
-  /* Show each sculpture in its own corner instead of a centre crop */
-  .hero__still {
-    background:
-      url('/media/hero-fallback.jpg') left top / 230% auto no-repeat,
-      url('/media/hero-fallback.jpg') right bottom / 230% auto no-repeat,
-      #050505;
-  }
-}
-
 /* Right-hand intro: name, two-sentence line and the booking button. */
 .hero-intro {
   justify-self: end;
   align-self: center;
-  width: min(30rem, 38vw);
-  margin-right: 4vw;
-  transform: translateY(-6vh);
-  text-align: left;
+  /* Same width as the wordmark, so the text and button centre under it. */
+  width: min(26rem, 34vw);
+  /* Sits a little further toward the centre than before. */
+  margin-right: 12vw;
+  transform: translateY(2vh);
+  text-align: center;
   color: #f2f2f2;
 }
 .hero-intro__name {
-  margin: 0 0 0.6em;
-  font-family: var(--font-sans);
-  font-size: clamp(1.8rem, 3.6vw, 3.2rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.05;
+  margin: 0 0 1.4rem;
+  font-size: 0; /* the wordmark image is the name now */
+  line-height: 0;
+}
+/* The AYYBEE wordmark. The intro loader lands exactly on this box, so they hand off seamlessly. */
+.hero-intro__mark {
+  display: block;
+  /* 20% larger than the column, centred on it, so the text column itself is unchanged. */
+  width: 120%;
+  max-width: none; /* the global img rule would otherwise cap it at the column width */
+  margin: 0 -10%;
+  height: auto;
+  user-select: none;
 }
 .hero-intro__text {
-  margin: 0 0 1.6em;
-  max-width: 34ch;
+  margin: 0 auto 1.6em;
+  max-width: none;
+  text-wrap: balance;
   font-size: clamp(0.95rem, 1.2vw, 1.1rem);
   line-height: 1.5;
   color: rgba(242, 242, 242, 0.78);
 }
 .hero-intro__cta {
   pointer-events: auto;
+  display: inline-flex;
+  justify-content: center;
 }
 
 /* Chrome figure, placed where the bust sits in the reference layout. */
 .hero-figure {
   position: absolute;
-  left: 4.4%;
-  top: 56%;
-  width: 35%;
+  left: 10%;
+  top: 29%;
+  width: 31%;
   z-index: 1;
   pointer-events: none;
   animation: figure-in 1.6s var(--ease-out) both;
@@ -111,22 +133,32 @@
   transition: transform 0.2s linear;
   animation: figure-float 8s ease-in-out infinite;
 }
-/* The figure is keyed to transparency (background removed), zoomed 35% from its centre. */
+/* The figure is zoomed 15% from its centre. Its edges are feathered into the black, so the
+   chrome never ends in a hard cut-off at the image border. */
+.hero-figure__zoom {
+  position: relative;
+  transform: scale(1.15);
+  transform-origin: 50% 50%;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, #000 12%, #000 88%, transparent),
+    linear-gradient(to bottom, #000 80%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent, #000 12%, #000 88%, transparent),
+    linear-gradient(to bottom, #000 80%, transparent);
+  mask-composite: intersect;
+}
 .hero-figure__img {
   display: block;
   width: 100%;
   height: auto;
-  transform: scale(1.35);
-  transform-origin: 50% 50%;
 }
-/* A soft light band that slowly crosses the figure. It is zoomed like the image and
-   masked by the figure's own alpha, so it only shows over the chrome. */
+/* A soft light band that slowly crosses the figure. It is masked by the figure's own alpha,
+   so it only shows over the chrome. */
 .hero-figure__sheen {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  transform: scale(1.35);
-  transform-origin: 50% 50%;
   -webkit-mask: url('/media/hero-figure.webp') center / 100% 100% no-repeat;
   mask: url('/media/hero-figure.webp') center / 100% 100% no-repeat;
   background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.22) 50%, transparent 62%);
