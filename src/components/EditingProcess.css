@@ -271,3 +271,24 @@
     color: var(--text-2);
   }
 }
+
+/* Phones: the stage list is 25% smaller (75% of the sizes above), spacing included. The step
+   numbers stay at 10px so they can still be read. */
+@media (max-width: 760px) {
+  .stage {
+    grid-template-columns: 30px 1fr;
+    column-gap: 6px;
+    padding: 15px 0;
+  }
+  .stage__n {
+    padding-top: 2px;
+    font-size: 10px; /* 12px × 0.75 = 9px */
+  }
+  .stage__t {
+    margin-bottom: 6px;
+    font-size: 13.5px; /* 18px */
+  }
+  .stage__d {
+    font-size: 11px; /* 14.5px */
+  }
+}

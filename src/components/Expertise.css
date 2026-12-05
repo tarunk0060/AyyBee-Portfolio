@@ -157,3 +157,46 @@
     color: var(--chrome-hi);
   }
 }
+
+/* Phones: every text in the section is 35% smaller (65% of the size above). Text that would
+   fall under 10px stays at 10px so it can still be read. */
+@media (max-width: 760px) {
+  .expertise .eyebrow {
+    font-size: 10px; /* 12px × 0.65 = 7.8px */
+  }
+  .expertise .h-section {
+    font-size: 22px; /* 34px */
+  }
+  .expertise .lead {
+    font-size: 11px; /* 17px */
+  }
+  .cap {
+    grid-template-columns: 34px 1fr;
+    gap: 16px;
+  }
+  .cap__index {
+    font-size: 10px; /* 13px × 0.65 = 8.5px */
+  }
+  .cap__title {
+    font-size: 18px; /* 28px */
+  }
+  .cap__summary {
+    font-size: 11px; /* 17px */
+    margin-top: 8px;
+  }
+  .cap__evidence {
+    font-size: 10px; /* 12px × 0.65 = 7.8px */
+  }
+  .expertise__cta p {
+    font-size: 14px; /* 22px */
+  }
+  .expertise__cta .btn {
+    gap: 7px;
+    padding: 11px 18px;
+    font-size: 10.5px; /* 16px */
+  }
+  .expertise__cta .btn svg {
+    width: 13px;
+    height: 13px;
+  }
+}

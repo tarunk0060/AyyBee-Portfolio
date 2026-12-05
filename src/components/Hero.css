@@ -436,6 +436,10 @@
   .hero-intro__markbox {
     width: 88cqw;
   }
+  /* On phones the ribbon sits a little higher above the letters (cqw here = the wordmark box). */
+  .hero-chrome--ribbon {
+    top: calc((98 - 270) / 1138 * 100cqw - 7cqw);
+  }
   .hero-intro__role {
     margin-top: 5.2cqw;
     font-size: min(6.3cqw, 40px);

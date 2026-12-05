@@ -203,7 +203,7 @@
 /* Small screens: the cards drift by in a looping row (ui/LoopCarousel). Every snapshot gets the
    same height and keeps its own width; the text wraps to the snapshot's width. */
 .wins__loop {
-  --win-h: min(50vw, 240px);
+  --win-h: min(36vw, 180px);
   margin-top: clamp(56px, 12vw, 96px);
 }
 .wins__loop .win {
@@ -229,4 +229,42 @@
 }
 .wins__loop .win__title {
   font-size: 18px;
+}
+
+/* Phones: every text in the section is 35% smaller (65% of the size above). Text that would
+   fall under 10px stays at 10px so it can still be read. */
+@media (max-width: 760px) {
+  .wins .eyebrow {
+    font-size: 10px; /* 12px × 0.65 = 7.8px */
+  }
+  .wins .h-section {
+    font-size: 22px; /* 34px */
+  }
+  .wins .lead {
+    font-size: 11px; /* 17px */
+  }
+  .wins .stat__value {
+    font-size: 42px; /* 64px */
+  }
+  .wins .stat__label {
+    margin-top: 12px;
+    font-size: 11px; /* 17px */
+  }
+  .wins .stat__detail {
+    font-size: 10px; /* 11.5px × 0.65 = 7.5px */
+  }
+  .wins .win__meta,
+  .wins .win__link {
+    font-size: 10px; /* 12px and 15px */
+  }
+  .wins .win__title,
+  .wins__loop .win__title {
+    font-size: 12px; /* 18px */
+  }
+  .wins .metrics dt {
+    font-size: 10px; /* 11.5px */
+  }
+  .wins .metrics dd {
+    font-size: 26px; /* 40px */
+  }
 }

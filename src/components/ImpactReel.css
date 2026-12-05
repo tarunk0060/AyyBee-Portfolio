@@ -129,6 +129,38 @@
   outline-offset: 3px;
 }
 
+/* Phones: a tall frame would crop the 16:9 reel to a narrow strip, so the whole video is shown
+   full width at its own proportions, the timecode and pause button over it, and the copy below. */
+@media (max-width: 760px) {
+  .impact {
+    display: block;
+    min-height: 0;
+    padding: 0 0 var(--section-y);
+  }
+  .impact__frame {
+    position: relative;
+    inset: auto;
+    z-index: 0;
+    aspect-ratio: 16 / 9;
+  }
+  .impact__shade {
+    background: linear-gradient(180deg, transparent 55%, rgba(5, 5, 5, 0.55));
+  }
+  .impact__content {
+    padding: clamp(36px, 10vw, 56px) var(--pad-x) 0;
+  }
+  .impact__bar {
+    top: calc(56.25vw - 48px);
+    bottom: auto;
+    left: 14px;
+    right: 14px;
+  }
+  .impact__toggle {
+    width: 36px;
+    height: 36px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .impact__dot.is-on {
     animation: none;

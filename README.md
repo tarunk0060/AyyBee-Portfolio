@@ -66,7 +66,9 @@ The edit reel from the original portfolio's "Designed to make an impact" section
 full-width background video right after the process (`src/components/ImpactReel.tsx`). The
 video is `public/media/impact-reel.mp4` (re-encoded to 720p, no audio, about 7.7 MB) with
 `impact-reel-poster.jpg` as its first frame. It loads and plays only while on screen, has a
-pause button, and does not start by itself with `prefers-reduced-motion`.
+pause button, and does not start by itself with `prefers-reduced-motion`. On phones (≤760px)
+the whole 16:9 video is shown full width with the copy below it, instead of a cropped
+full-height frame.
 
 ## Mobile carousels
 

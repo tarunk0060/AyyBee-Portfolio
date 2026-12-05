@@ -17,11 +17,12 @@ interface LoopCarouselProps<T> {
  * rendered twice; the copy is inert and hidden from assistive tech).
  *
  * It can be swiped or dragged, with momentum, and a drag never counts as a click on a card.
- * The drift pauses while the row is held, hovered or has keyboard focus (a focused card is
- * brought into view), and picks up again shortly after. It only moves while on screen, and with
+ * The drift pauses while the row is dragged sideways, hovered or has keyboard focus (a focused
+ * card is brought into view), and picks up again shortly after; a vertical page scroll that
+ * starts on the row does not pause it. It only moves while on screen, and with
  * reduced motion it does not drift at all (swiping still works).
  */
-export function LoopCarousel<T>({ items, render, label, className = '', speed = 26 }: LoopCarouselProps<T>) {
+export function LoopCarousel<T>({ items, render, label, className = '', speed = 40 }: LoopCarouselProps<T>) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const clonesRef = useRef<HTMLDivElement>(null);
@@ -72,7 +73,9 @@ export function LoopCarousel<T>({ items, render, label, className = '', speed = 
       raf = requestAnimationFrame(frame);
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
-      if (!visible || held || document.hidden) return;
+      // Only a sideways drag stops the drift: a vertical page scroll or a tap that starts on the
+      // row leaves it moving.
+      if (!visible || document.hidden || (held && moved)) return;
       const target = hovered || focused || now < resumeAt ? 0 : drift;
       vel += (target - vel) * (1 - Math.exp(-dt * 2.5)); // fling decays, drift eases in
       if (Math.abs(vel) < 0.01) return;
@@ -98,7 +101,6 @@ export function LoopCarousel<T>({ items, render, label, className = '', speed = 
       startY = e.clientY;
       startOffset = x;
       lastT = performance.now();
-      vel = 0;
     };
     const onMove = (e: PointerEvent) => {
       if (!held || e.pointerId !== pointerId) return;
@@ -109,6 +111,9 @@ export function LoopCarousel<T>({ items, render, label, className = '', speed = 
         moved = true;
         viewport.setPointerCapture(e.pointerId);
         viewport.classList.add('is-dragging');
+        startOffset = x; // the drift may have moved the row since the finger went down
+        startX = lastX = e.clientX;
+        vel = 0;
       }
       const now = performance.now();
       const step = Math.max(now - lastT, 1) / 1000;
@@ -128,9 +133,9 @@ export function LoopCarousel<T>({ items, render, label, className = '', speed = 
       if (!held || e.pointerId !== pointerId) return;
       held = false;
       viewport.classList.remove('is-dragging');
-      if (!moved) vel = 0;
-      vel = Math.max(-2500, Math.min(2500, vel));
-      resumeAt = performance.now() + 2200;
+      if (!moved) return; // a tap, or the browser took the gesture for a page scroll
+      vel = Math.max(-2500, Math.min(2500, vel)); // fling, then the drift eases back in
+      resumeAt = performance.now() + 1500;
     };
     // A drag ends with a click on whatever is under the pointer: swallow it.
     const onClick = (e: MouseEvent) => {
