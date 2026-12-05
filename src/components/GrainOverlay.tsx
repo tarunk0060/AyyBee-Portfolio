@@ -1,14 +1,27 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { prefersReducedMotion } from '../hooks/useReducedMotion';
+import { whenIntroSettled } from '../lib/intro';
 import './GrainOverlay.css';
 
 /**
  * Lightweight film grain: a small procedurally generated noise tile (no image request),
  * repeated across a fixed overlay and nudged a few times per second (CSS steps).
  * Sits above everything with pointer-events: none and low opacity.
+ *
+ * Its first frame is costly to composite (a full-screen blended layer), so it only appears once
+ * the intro and the hero's entrance have played, and then fades in.
  */
 export function GrainOverlay() {
   const ref = useRef<HTMLDivElement>(null);
+  const [on, setOn] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    void whenIntroSettled().then(() => alive && setOn(true));
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   useEffect(() => {
     const size = 160;
@@ -30,5 +43,5 @@ export function GrainOverlay() {
     }
   }, []);
 
-  return <div ref={ref} className="grain" aria-hidden />;
+  return <div ref={ref} className={`grain${on ? ' is-on' : ''}`} aria-hidden />;
 }

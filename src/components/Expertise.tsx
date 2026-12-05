@@ -15,13 +15,17 @@ export function Expertise() {
   const listRef = useRef<HTMLOListElement>(null);
   const [active, setActive] = useState(0);
   const [blobY, setBlobY] = useState(0);
+  const [turns, setTurns] = useState(0);
   const coinRef = useRef<HTMLImageElement>(null);
   const coinGlRef = useRef<HTMLCanvasElement>(null);
-  // The coin ripples and catches light under the cursor, like the hero chrome.
-  useLiquidImage(coinRef, coinGlRef, { radius: 0.05, bulge: 0.18, sheen: 0.8 });
+  const spinRef = useRef<HTMLSpanElement>(null);
+  // The coin ripples and catches light under the cursor, like the hero chrome (the ripple
+  // follows the cursor whichever way up the coin has turned).
+  useLiquidImage(coinRef, coinGlRef, { radius: 0.05, bulge: 0.18, sheen: 0.8, spinRef });
   useSectionReveal(ref);
 
   const activate = (i: number, el: HTMLElement) => {
+    if (i !== active) setTurns((t) => t + 1);
     setActive(i);
     const list = listRef.current;
     if (list) setBlobY(el.offsetTop + el.offsetHeight / 2);
@@ -61,11 +65,15 @@ export function Expertise() {
           <div className="expertise__visual" aria-hidden>
             <div
               className="expertise__blob"
-              style={{ transform: `translateY(${blobY ? blobY - 140 : 0}px) perspective(900px) rotateY(${active * 360}deg)` }}
+              style={{ transform: `translateY(${blobY ? blobY - 140 : 0}px)` }}
             >
-              {/* Each new row flips the coin a full turn as it slides to it. */}
-              <img ref={coinRef} className="expertise__coin" src="/media/coin.webp" alt="" decoding="async" draggable={false} />
-              <canvas ref={coinGlRef} className="expertise__coin" style={{ display: 'none' }} />
+              {/* Each newly hovered row turns the coin half a turn on its own axis as it slides
+                  there (the "$" reads the same either way up). The turn is on an inner wrapper so
+                  the drop shadow stays below the coin. */}
+              <span ref={spinRef} className="expertise__spin" style={{ transform: `rotate(${turns * 180}deg)` }}>
+                <img ref={coinRef} className="expertise__coin" src="/media/coin.webp" alt="" decoding="async" draggable={false} />
+                <canvas ref={coinGlRef} className="expertise__coin" style={{ display: 'none' }} />
+              </span>
             </div>
           </div>
         </div>

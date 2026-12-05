@@ -35,7 +35,14 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  animation: marquee 60s linear infinite;
+  animation: marquee 40s linear infinite;
+}
+.marquee__track + .marquee__track {
+  border-top: 1px solid var(--line);
+}
+/* The second row runs the other way. */
+.marquee__track--reverse {
+  animation-direction: reverse;
 }
 .marquee:hover .marquee__track,
 .marquee:focus-within .marquee__track {

@@ -49,7 +49,7 @@ export function HeroContent() {
         </span>
         <span className="hero-intro__markbox">
           {/* The ribbon passes behind the "A", so it sits under the letters. */}
-          <ChromePiece src="/media/chrome-ribbon.webp" className="hero-chrome--ribbon" liquid={{ idle: 3, radius: 0.03, sheen: 0.55 }} />
+          <ChromePiece src="/media/chrome-ribbon.webp" className="hero-chrome--ribbon" liquid={{ idle: 1.5, flow: 2.2, swim: 1, radius: 0.03, sheen: 0.7 }} />
           <svg className="hero-orbit" viewBox="0 0 1674 940" aria-hidden focusable="false">
             <defs>
               {/* Solid at both ends, clear across the front, so the ring never crosses the text. */}

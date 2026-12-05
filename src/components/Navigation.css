@@ -4,7 +4,16 @@
   inset: 0 0 auto 0;
   z-index: 100;
   padding: 0 var(--nav-pad);
-  transition: background-color 0.5s var(--ease-out), backdrop-filter 0.5s var(--ease-out);
+  transition:
+    background-color 0.5s var(--ease-out),
+    backdrop-filter 0.5s var(--ease-out),
+    opacity 1s var(--ease-out) 0.2s,
+    transform 1.2s var(--ease-out) 0.2s;
+}
+/* Until the intro wordmark lands, the bar waits above the frame; then it drops in. */
+html.intro-active:not(.intro-landed) .nav {
+  opacity: 0;
+  transform: translateY(-28px);
 }
 .nav::after {
   content: '';

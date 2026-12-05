@@ -85,7 +85,7 @@ export const processStages: ProcessStage[] = [
 export const about = {
   heading: 'Editing with purpose.',
   paragraphs: [
-    'I’m Abhishek Chaudhary — AyyBee. I’m an independent video editor working with creators and brands across YouTube, Instagram and LinkedIn.',
+    'I’m Abhishek Choudhary — AyyBee. I’m an independent video editor working with creators and brands across YouTube, Instagram and LinkedIn.',
     'My work is simple to describe: from script to screen, I make every second count. Long-form or short-form, the job is the same — find the story, protect the pace, and cut anything that doesn’t earn its place.',
   ],
   philosophy: [

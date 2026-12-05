@@ -52,6 +52,9 @@ function ClientItem({ client, hidden }: { client: Client; hidden?: boolean }) {
   );
 }
 
+const half = Math.ceil(clients.length / 2);
+const ROWS = [clients.slice(0, half), clients.slice(half)];
+
 /** Section 03 — clients & collaborators from the existing portfolio. */
 export function TrustedBy() {
   const ref = useRef<HTMLElement>(null);
@@ -69,15 +72,17 @@ export function TrustedBy() {
         </div>
       </div>
 
+      {/* Two rows, each with half of the clients, moving in opposite directions. Each row repeats
+          its clients four times (only the first set is focusable and read out): two sets make
+          one loop, long enough to fill wide screens, and the other two make the loop seamless. */}
       <div className="marquee" data-reveal="fade">
-        <ul className="marquee__track">
-          {clients.map((c) => (
-            <ClientItem key={c.name} client={c} />
-          ))}
-          {clients.map((c) => (
-            <ClientItem key={`${c.name}-dup`} client={c} hidden />
-          ))}
-        </ul>
+        {ROWS.map((row, r) => (
+          <ul key={r} className={`marquee__track${r % 2 ? ' marquee__track--reverse' : ''}`}>
+            {[0, 1, 2, 3].flatMap((copy) =>
+              row.map((c) => <ClientItem key={`${c.name}-${copy}`} client={c} hidden={copy > 0} />),
+            )}
+          </ul>
+        ))}
       </div>
     </section>
   );

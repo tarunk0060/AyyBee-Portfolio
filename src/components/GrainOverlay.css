@@ -3,10 +3,10 @@
   inset: -50%;
   z-index: 150;
   pointer-events: none;
+  display: none;
   opacity: 0.07;
   mix-blend-mode: overlay;
   background-size: 160px 160px;
-  animation: grain-shift 0.9s steps(4) infinite;
 }
 
 @keyframes grain-shift {
@@ -27,7 +27,16 @@
   }
 }
 
-/* The full-screen blended grain is costly to composite; it waits until the intro has finished. */
-.intro-active .grain {
-  display: none;
+/* The full-screen blended grain is costly to composite: it waits until the intro and the hero's
+   entrance have played (see GrainOverlay.tsx), then fades in. */
+.grain.is-on {
+  display: block;
+  animation:
+    grain-in 1.2s ease-out both,
+    grain-shift 0.9s steps(4) infinite;
+}
+@keyframes grain-in {
+  from {
+    opacity: 0;
+  }
 }

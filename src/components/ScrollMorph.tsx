@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { MORPH_FRAG, MORPH_VERT, SHAPES } from '../lib/morphShader';
-import { whenIntroDone } from '../lib/intro';
+import { whenIntroSettled } from '../lib/intro';
 import { prefersReducedMotion } from '../hooks/useReducedMotion';
 import './ScrollMorph.css';
 
@@ -9,10 +9,13 @@ import './ScrollMorph.css';
  * into a new shape in every section: a twisted ring for the process, a play button by the reel,
  * three merging spheres for the clients, and so on (the shapes are in lib/morphShader.ts).
  *
- * Everything follows the scroll position: the shape morphs as a section boundary passes the
- * middle of the screen, swings between the left and right edges, and turns half a revolution per
- * section. On top of that it flows slowly, jiggles when the page is scrolled fast and leans toward
- * the cursor. It never takes pointer events. With reduced motion it only changes on scroll.
+ * On wider screens everything follows the scroll position: the shape morphs as a section
+ * boundary passes the middle of the screen, swings between the left and right edges, and turns
+ * half a revolution per section. On top of that it flows slowly, jiggles when the page is
+ * scrolled fast and leans toward the cursor. On phones it stays parked at the bottom centre and
+ * animates on its own (turning, and morphing through the same shapes every few seconds);
+ * scrolling does not move or change it. It never takes pointer events. With reduced motion it
+ * does not animate on its own.
  * Without WebGL it simply does not appear.
  */
 
@@ -37,6 +40,10 @@ const SEQUENCE: { id: string; stops: Stop[] }[] = [
   { id: 'testimonials', stops: [{ shape: SHAPES.voice, pose: L(0.5) }] },
   { id: 'contact', stops: [{ shape: SHAPES.infinity, pose: { x: 0.5, y: 0.17, zoom: 0.8 } }] },
 ];
+
+/** Phones: how long each shape holds, and how long the morph to the next one takes (seconds). */
+const PHONE_HOLD = 3.2;
+const PHONE_MORPH = 1.3;
 
 interface Key extends Stop {
   /** Document y at which this stop is fully formed (it sits at the middle of the screen). */
@@ -170,7 +177,7 @@ export function ScrollMorph() {
         if (!reduced) {
           time += dt;
           const speed = Math.abs(focus - prev) / Math.max(dt, 1e-3);
-          wobble = lerp(wobble, Math.min(speed / 4000, 1) * 0.045, 1 - Math.exp(-dt * 5));
+          wobble = lerp(wobble, narrow ? 0 : Math.min(speed / 4000, 1) * 0.045, 1 - Math.exp(-dt * 5));
           lean.x = lerp(lean.x, lean.tx, 1 - Math.exp(-dt * 3));
           lean.y = lerp(lean.y, lean.ty, 1 - Math.exp(-dt * 3));
         } else if (!dirty && Math.abs(focus - prev) < 0.5) {
@@ -184,34 +191,56 @@ export function ScrollMorph() {
         canvas.style.visibility = e > 0.001 ? 'visible' : 'hidden';
         if (e <= 0.001) return;
 
-        // The two stops we are between, and how far along: the shape morphs over the middle of
-        // the gap, and crosses the screen over a little more of it, shrinking on the way so it
-        // never sits large over the text.
-        let i = 0;
-        while (i < keys.length - 1 && focus > keys[i + 1].y) i++;
-        const a = keys[i];
-        const b = keys[Math.min(i + 1, keys.length - 1)];
-        const along = a === b ? 0 : clamp01((focus - a.y) / (b.y - a.y));
-        const morph = smooth(0.3, 0.7, along);
-        const travel = smooth(0.2, 0.8, along);
-        const swing = Math.sin(Math.PI * travel); // 0 at rest, 1 mid-way
-
-        const ax = narrow ? (a.pose.x > 0.5 ? 0.88 : a.pose.x < 0.5 ? 0.12 : 0.5) : a.pose.x;
-        const bx = narrow ? (b.pose.x > 0.5 ? 0.88 : b.pose.x < 0.5 ? 0.12 : 0.5) : b.pose.x;
-        const x = lerp(ax, bx, travel) * vw;
-        const y = (lerp(a.pose.y, b.pose.y, travel) - 0.05 * swing) * vh; // a slight arc
+        let shapeA: number;
+        let shapeB: number;
+        let morph: number;
+        let x: number;
+        let y: number;
+        let zoom: number;
+        let ry: number;
+        let rx: number;
+        if (narrow) {
+          // Phones: parked at the bottom centre. Scrolling neither moves nor changes it; it turns
+          // slowly and morphs to the next shape by itself every few seconds.
+          const n = keys.length;
+          const cycle = PHONE_HOLD + PHONE_MORPH;
+          const k = Math.floor(time / cycle);
+          morph = smooth(PHONE_HOLD, cycle, time - k * cycle);
+          shapeA = keys[k % n].shape;
+          shapeB = keys[(k + 1) % n].shape;
+          x = vw / 2;
+          y = vh - size / 2 - 14;
+          zoom = 0.3 + 0.7 * e;
+          ry = Math.PI * (k + morph) + 0.5 * Math.sin(time * 0.5) + (1 - e) * 2.4;
+          rx = 0.28 * Math.sin(time * 0.3 + 1);
+        } else {
+          // The two stops we are between, and how far along: the shape morphs over the middle of
+          // the gap, and crosses the screen over a little more of it, shrinking on the way so it
+          // never sits large over the text.
+          let i = 0;
+          while (i < keys.length - 1 && focus > keys[i + 1].y) i++;
+          const a = keys[i];
+          const b = keys[Math.min(i + 1, keys.length - 1)];
+          const along = a === b ? 0 : clamp01((focus - a.y) / (b.y - a.y));
+          morph = smooth(0.3, 0.7, along);
+          const travel = smooth(0.2, 0.8, along);
+          const swing = Math.sin(Math.PI * travel); // 0 at rest, 1 mid-way
+          shapeA = a.shape;
+          shapeB = b.shape;
+          x = lerp(a.pose.x, b.pose.x, travel) * vw;
+          y = (lerp(a.pose.y, b.pose.y, travel) - 0.05 * swing) * vh; // a slight arc
+          zoom = lerp(a.pose.zoom, b.pose.zoom, travel) * (1 - 0.45 * swing) * (0.3 + 0.7 * e);
+          ry = Math.PI * (i + morph) + 0.5 * Math.sin(time * 0.4) + lean.x * 0.45 + (1 - e) * 2.4;
+          rx = 0.28 * Math.sin(time * 0.3 + 1) + 0.2 * Math.sin(focus * 0.0011) + lean.y * 0.35;
+        }
         cx = x;
         cy = y;
         canvas.style.transform = `translate3d(${(x - size / 2).toFixed(1)}px, ${(y - size / 2).toFixed(1)}px, 0)`;
-
-        const zoom = lerp(a.pose.zoom, b.pose.zoom, travel) * (1 - 0.45 * swing) * (0.3 + 0.7 * e);
-        const ry = Math.PI * (i + morph) + 0.5 * Math.sin(time * 0.4) + lean.x * 0.45 + (1 - e) * 2.4;
-        const rx = 0.28 * Math.sin(time * 0.3 + 1) + 0.2 * Math.sin(focus * 0.0011) + lean.y * 0.35;
         const rz = 0.1 * Math.sin(time * 0.22);
 
         gl.uniform1f(u.uTime, time);
-        gl.uniform1f(u.uA, a.shape);
-        gl.uniform1f(u.uB, b.shape);
+        gl.uniform1f(u.uA, shapeA);
+        gl.uniform1f(u.uB, shapeB);
         gl.uniform1f(u.uMix, morph);
         gl.uniform1f(u.uMolten, 0.05 * Math.sin(Math.PI * morph));
         gl.uniform1f(u.uWobble, wobble);
@@ -258,8 +287,9 @@ export function ScrollMorph() {
       };
     };
 
-    // Start after the intro, so it never competes with the loader for the GPU.
-    void whenIntroDone().then(() => {
+    // Start once the hero's entrance has played (the shape only appears from the second
+    // section), so compiling its shader never stutters the intro or the entrance.
+    void whenIntroSettled().then(() => {
       if (cancelled) return;
       try {
         stop = start();

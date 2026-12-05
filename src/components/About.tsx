@@ -3,6 +3,7 @@ import { ArrowUpRight, ImageIcon } from 'lucide-react';
 import { about } from '../config/content';
 import { portrait, site, socials } from '../config/site';
 import { useSectionReveal } from '../animation/reveal';
+import { useAuraPortrait } from '../hooks/useAuraPortrait';
 import { Eyebrow } from './ui/Eyebrow';
 import { RevealText } from './ui/RevealText';
 import './About.css';
@@ -10,16 +11,27 @@ import './About.css';
 /** Section 08 — editorial introduction to Abhishek. */
 export function About() {
   const ref = useRef<HTMLElement>(null);
+  const photoRef = useRef<HTMLImageElement>(null);
+  const auraRef = useRef<HTMLCanvasElement>(null);
   useSectionReveal(ref);
+  // Black flames, sparks and an ember rim light around the figure (lib/auraShader.ts).
+  useAuraPortrait(photoRef, auraRef, '/media/about-portrait-aura.png');
 
   return (
     <section ref={ref} id="about" className="section about" aria-labelledby="about-title">
       <div className="container about__grid">
         <div className="about__portrait-col">
           {portrait ? (
-            // The supplied card already carries its own frame and caption, so it is shown as-is.
+            // The photo is shown as-is, drawn through the aura shader once it is ready.
             <figure className="about__portrait about__portrait--photo chrome-wipe" data-reveal="wipe">
-              <img className="about__photo" src={portrait} alt={`${site.fullName}, ${site.brand}`} />
+              <img ref={photoRef} className="about__photo" src={portrait} alt={`${site.fullName}, ${site.brand}`} />
+              <canvas
+                ref={auraRef}
+                className="about__photo"
+                style={{ display: 'none' }}
+                role="img"
+                aria-label={`${site.fullName}, ${site.brand}`}
+              />
             </figure>
           ) : (
             <>

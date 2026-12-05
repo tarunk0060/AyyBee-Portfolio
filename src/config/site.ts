@@ -6,7 +6,7 @@
 
 export const site = {
   brand: 'AyyBee',
-  fullName: 'Abhishek Chaudhary',
+  fullName: 'Abhishek Choudhary',
   role: 'Video Editor & Creative Storyteller',
   /** Taglines taken verbatim from the existing portfolio. */
   tagline: 'From script to screen, I make every second count.',

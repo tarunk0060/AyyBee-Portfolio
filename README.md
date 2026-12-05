@@ -1,6 +1,6 @@
 # AyyBee — Portfolio
 
-Portfolio site for **Abhishek Chaudhary (AyyBee)**, independent video editor.
+Portfolio site for **Abhishek Choudhary (AyyBee)**, independent video editor.
 React + Vite + TypeScript, with a liquid-chrome hero (WebGL shader effects), GSAP + ScrollTrigger transitions and Lenis smooth scrolling.
 
 ## Quick start
@@ -47,11 +47,23 @@ The chrome shapes are cut from the hero design frame (1672 × 941) and live in `
 the black page exactly as in the design.
 
 - `src/components/HeroChrome.tsx` — one chrome piece: the image, drawn through the liquid shader.
-- `src/hooks/useLiquidImage.ts` — the shader: slow liquid flow, a sweeping light glint, and a
-  bulge with ripples under the cursor. Light only lands on the bright metal.
+- `src/hooks/useLiquidImage.ts` — the shader: slow liquid flow, sweeping light glints, and a
+  bulge with ripples under the cursor. Light only lands on the bright metal. Two options make
+  the hero pieces move enough to notice at a glance: `flow` (the whole shape sways in long,
+  smooth swells; the image edges stay still, since the pieces carry on past the frame) and
+  `swim` (reflections glide inside the metal and a light circles it). Set per piece in
+  `Hero.tsx` and `HeroContent.tsx`.
 - `src/components/Hero.css` — placement. The drip and wave are pinned to the frame edges and
   scaled by the frame height; the ribbon is placed in the wordmark's box, so it keeps its place
   around the letters on any screen.
+
+The intro hands over to the hero without a cut (`src/components/Loader.tsx`, `src/lib/intro.ts`):
+as the wordmark starts its flight, the loader's black backdrop dissolves and the hero assembles
+around it. The drip slides down, the wave rises in from the corner and the ribbon unfurls. On
+landing, the hero's own wordmark appears under the flying copy, which fades out. The role, intro
+text and buttons then rise out of a soft blur one after another, the corner labels and nav drop
+in, and the orbit draws. Heavy work (ScrollTrigger re-measuring, the travelling object's shader,
+the full-screen grain) waits until this entrance has played (`whenIntroSettled`).
 
 Performance and fallbacks:
 
@@ -92,6 +104,21 @@ It is ray-marched from distance functions in a single small WebGL canvas, with n
 - It starts after the intro, never takes pointer events, only changes on scroll with
   `prefers-reduced-motion`, and does not appear without WebGL.
 
+## The About portrait aura
+
+The About photo is drawn through a WebGL shader (`src/hooks/useAuraPortrait.ts`, shader in
+`src/lib/auraShader.ts`): black flames with ember-orange edges lick up off the figure, sparks
+drift upward, the air shimmers with heat, a thin orange rim light traces the coat, the hem stirs
+in the wind and the sunglasses glint. The aura climbs from his feet the first time the photo
+comes into view. It breathes, and surges on its own every few seconds. Hovering the photo (or
+tapping it on a phone) makes it flare; the cursor adds a touch of parallax.
+
+It uses a mask made from the photo, `public/media/about-portrait-aura.png` (half size;
+R = the figure, G = a soft halo, B = the figure smeared upward, where flames rise). If the
+portrait is replaced, the mask must be remade to match, or the aura will not line up.
+Nothing loads until the photo is near the screen, it pauses off screen, and with reduced motion
+or without WebGL the plain photo shows.
+
 ## Deployment
 
 The build output is a static site in `dist/`.
@@ -113,8 +140,8 @@ src/
                              Expertise, About, Testimonials, ContactCTA, Footer, ScrollMorph
   components/ui/             MagneticButton, RevealText, CountUp, ChromeBlob, VideoModal, Eyebrow, LoopCarousel
   config/                    all editable content
-  hooks/                     Lenis, reduced motion, liquid image shader
-  lib/                       intro hand-off, ray-marching shaders for ScrollMorph
+  hooks/                     Lenis, reduced motion, liquid image shader, portrait aura
+  lib/                       intro hand-off, ray-marching shaders for ScrollMorph, aura shader
   styles/base.css            design tokens & shared styles
 ```
 # AyyBee-Portfolio

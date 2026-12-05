@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { gsap } from 'gsap';
 import { prefersReducedMotion } from '../hooks/useReducedMotion';
-import { signalHeroPrepare, whenHeroReady } from '../lib/intro';
+import { signalHeroPrepare, signalIntroLand, whenHeroReady } from '../lib/intro';
 import './Loader.css';
 
 /** Safety net: never keep the page hidden longer than this. */
@@ -64,7 +64,7 @@ export function Loader({ onDone }: { onDone?: () => void }) {
       if (finished || !alive) return;
       finished = true;
       html.style.overflow = prevOverflow;
-      html.classList.remove('intro-active');
+      html.classList.remove('intro-active', 'intro-landed');
       window.dispatchEvent(new Event('ayybee:intro-done'));
       setGone(true);
       onDone?.();
@@ -132,11 +132,17 @@ export function Loader({ onDone }: { onDone?: () => void }) {
     }
 
     // ---- Exit: fly into the hero's name slot and hand off to it --------------------------
+    // The hero assembles while the wordmark is in the air (see Hero.css, `.hero.is-in`): the
+    // backdrop dissolves during the flight, and on landing the hero's own wordmark appears under
+    // the flying one, which then fades out, so the handover has no visible seam.
     const exit = () => {
       if (!alive) return;
       interactive = false;
+      root.style.pointerEvents = 'none';
+      signalIntroLand();
       const out = gsap.timeline({ onComplete: finish }).timeScale(EXIT_SPEED);
       if (reduced) {
+        html.classList.add('intro-landed');
         out.to(root, { autoAlpha: 0, duration: 0.4, ease: 'power2.out' });
         return;
       }
@@ -153,7 +159,11 @@ export function Loader({ onDone }: { onDone?: () => void }) {
       out
         .to(float, { x: 0, y: 0, rotationX: 0, rotationY: 0, duration: 0.5, ease: 'power2.out' }, 0)
         .to(group, { x: tx, y: ty, scale: ts, rotation: 0, duration: 1.3, ease: 'expo.inOut' }, 0)
-        .to(root, { autoAlpha: 0, duration: 0.35, ease: 'power1.in' });
+        // The black backdrop dissolves while the wordmark travels, revealing the hero around it.
+        .to(root, { backgroundColor: 'rgba(5, 5, 5, 0)', duration: 1.2, ease: 'power2.inOut' }, 0.05)
+        // Landed: show the hero's wordmark underneath, then fade the flying one out over it.
+        .call(() => html.classList.add('intro-landed'), [], 1.3)
+        .to(group, { autoAlpha: 0, duration: 0.5, ease: 'power1.inOut' }, 1.3);
     };
 
     // Decode both halves first so the entrance never stutters on a partly loaded image, then let

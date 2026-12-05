@@ -15,7 +15,7 @@ import { Footer } from './components/Footer';
 import { GrainOverlay } from './components/GrainOverlay';
 import { ScrollMorph } from './components/ScrollMorph';
 import { Loader } from './components/Loader';
-import { whenIntroDone } from './lib/intro';
+import { whenIntroSettled } from './lib/intro';
 import { useLenis } from './hooks/useLenis';
 import { useReducedMotion } from './hooks/useReducedMotion';
 
@@ -25,8 +25,9 @@ export default function App() {
 
   // Images & fonts change layout after load: keep ScrollTrigger positions accurate.
   useEffect(() => {
-    // A refresh re-measures every section (heavy layout work): never during the intro animation.
-    const refresh = () => void whenIntroDone().then(() => ScrollTrigger.refresh());
+    // A refresh re-measures every section (heavy layout work): never during the intro or the
+    // hero's entrance.
+    const refresh = () => void whenIntroSettled().then(() => ScrollTrigger.refresh());
     window.addEventListener('load', refresh);
     document.fonts?.ready.then(refresh).catch(() => undefined);
     return () => window.removeEventListener('load', refresh);

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { hero } from '../config/site';
-import { isIntroActive, signalHeroReady, whenHeroPrepare, whenIntroDone } from '../lib/intro';
+import { isIntroActive, signalHeroReady, whenHeroPrepare, whenIntroLand } from '../lib/intro';
 import { ChromePiece } from './HeroChrome';
 import { HeroContent } from './HeroContent';
 import './Hero.css';
@@ -9,7 +9,8 @@ import './Hero.css';
  * Full-viewport hero, built from the design frame: the liquid chrome (cut from the design, see
  * HeroChrome), the centred wordmark block (<HeroContent />, which also carries the ribbon that
  * wraps the wordmark), and the small labels in the top corners.
- * The text enters once the intro wordmark has landed.
+ * The hero assembles while the intro wordmark flies into place: the chrome slides in first,
+ * then the text and buttons rise as the wordmark lands (see `.hero.is-in` in Hero.css).
  */
 export function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -17,7 +18,7 @@ export function Hero() {
 
   useEffect(() => {
     let alive = true;
-    void whenIntroDone().then(() => alive && setEntered(true));
+    void whenIntroLand().then(() => alive && setEntered(true));
     return () => {
       alive = false;
     };
@@ -48,8 +49,8 @@ export function Hero() {
       aria-label={`${hero.role} — introduction`}
     >
       {/* Chrome pinned to the frame edges: the drip from the top, the wave over the rock. */}
-      <ChromePiece src="/media/chrome-drip.webp" className="hero-chrome--drip" liquid={{ idle: 2, radius: 0.08, sheen: 0.5 }} />
-      <ChromePiece src="/media/chrome-wave.webp" className="hero-chrome--wave" liquid={{ idle: 3, radius: 0.03, sheen: 0.55 }} />
+      <ChromePiece src="/media/chrome-drip.webp" className="hero-chrome--drip" liquid={{ idle: 2, flow: 1.6, swim: 0.6, radius: 0.08, sheen: 0.6 }} />
+      <ChromePiece src="/media/chrome-wave.webp" className="hero-chrome--wave" liquid={{ idle: 1.5, flow: 2.6, swim: 1.2, radius: 0.03, sheen: 0.7 }} />
       <div className="hero__vignette" aria-hidden />
 
       <div className="hero__content">
