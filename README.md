@@ -56,7 +56,7 @@ the black page exactly as in the design.
   move, black = stays still): the rock in the wave image is held perfectly still this way
   (`public/media/chrome-wave-still.png`, no flow, glint or hover bulge on it). If the wave image
   changes, that mask must be remade to match.
-- `src/components/OrbitFlake.tsx` — the chrome snowflake, a six-spoke star
+- `src/components/OrbitFlake.tsx` — the chrome snowflake
   (`public/media/snowflake-chrome.webp`; its size is `FLAKE_SIZE` in `src/lib/orbit.ts`).
   It pops in where the ring closes, then rides the orbit around the wordmark like a moon,
   passing behind the letters on the far half of the ring and in front of them on the near half.
