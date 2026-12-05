@@ -1,11 +1,11 @@
 /**
  * Intro hand-off, in three steps:
- *  1. While the intro loader (components/Loader.tsx) plays, <html> has `intro-active` and heavy
- *     GPU work waits, so AYY and BEE slide in and merge smoothly.
+ *  1. While the intro loader (components/Loader.tsx) plays, <html> has `intro-active` and GPU
+ *     work waits, so AYY and BEE slide in and merge smoothly.
  *  2. Once the merged wordmark is holding still, the loader fires `ayybee:hero-prepare`. The hero
- *     then sets up its WebGL (contexts, shaders, environment). Any short main-thread pause this
- *     causes lands on a still frame, where it cannot be seen. When the live chrome has rendered,
- *     the hero fires `ayybee:hero-ready`.
+ *     then starts its liquid chrome effects (WebGL contexts and shaders, see useLiquidImage). Any
+ *     short main-thread pause this causes lands on a still frame, where it cannot be seen. When
+ *     the chrome images are decoded, the hero fires `ayybee:hero-ready`.
  *  3. The loader then flies the wordmark into place and fires `ayybee:intro-done`, so the page
  *     is revealed with the chrome already moving.
  */

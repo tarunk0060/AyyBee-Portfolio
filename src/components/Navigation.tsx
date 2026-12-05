@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
-import { navLinks, site } from '../config/site';
+import { hero, navLinks, site } from '../config/site';
 import { scrollToHash, setScrollLocked } from '../hooks/useLenis';
 import './Navigation.css';
 
@@ -38,6 +38,21 @@ export function Navigation() {
         <a href="#top" className="nav__brand" onClick={(e) => go(e, '#top')} aria-label={`${site.brand} — back to top`}>
           {site.brand}
           <sup>®</sup>
+        </a>
+
+        <nav className="nav__links" aria-label="Primary">
+          {navLinks.map((l) => (
+            <a key={l.href} href={l.href} className="nav__link" onClick={(e) => go(e, l.href)}>
+              <span className="nav__link-clip">
+                <span>{l.label}</span>
+              </span>
+            </a>
+          ))}
+        </nav>
+
+        <a href="#contact" className="nav__status" onClick={(e) => go(e, '#contact')}>
+          {hero.availability}
+          <i className="nav__status-dot" aria-hidden />
         </a>
 
         <button

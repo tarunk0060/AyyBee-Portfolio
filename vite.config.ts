@@ -8,7 +8,7 @@ export default defineConfig({
     chunkSizeWarningLimit: 1200,
     rollupOptions: {
       output: {
-        // three.js + R3F stay in the lazily loaded hero chunk; only React and GSAP are split out.
+        // React and GSAP are split into their own long-cached chunks.
         manualChunks(id) {
           if (/node_modules\/(react|react-dom|scheduler)\//.test(id)) return 'react';
           if (/node_modules\/(gsap|lenis)\//.test(id)) return 'gsap';

@@ -1,7 +1,7 @@
 # AyyBee — Portfolio
 
 Portfolio site for **Abhishek Chaudhary (AyyBee)**, independent video editor.
-React + Vite + TypeScript, with a real-time Three.js / React Three Fiber liquid-chrome hero, GSAP + ScrollTrigger transitions and Lenis smooth scrolling.
+React + Vite + TypeScript, with a liquid-chrome hero (WebGL shader effects), GSAP + ScrollTrigger transitions and Lenis smooth scrolling.
 
 ## Quick start
 
@@ -20,7 +20,7 @@ Everything lives in `src/config/`:
 
 | File | What it controls |
 | --- | --- |
-| `site.ts` | Brand, taglines, Calendly link, email, socials, legal links, nav, **VSL video** (`vsl`), **portrait** (`portrait`) |
+| `site.ts` | Brand, taglines, Calendly link, email, socials, legal links, nav, **hero copy** (`hero`), **VSL video** (`vsl`), **portrait** (`portrait`) |
 | `clients.ts` | "Trusted by" list. `audience` is the client's own channel size (labelled as such, never as a result). Optional `image` per client (shown greyscale → colour on hover). |
 | `projects.ts` | Content wins + Selected work: links, titles, thumbnails, snapshots, optional `previewSrc` (hover-to-play MP4) and `metrics` (verified numbers only). |
 | `content.ts` | Services, process stages, About copy, testimonials. |
@@ -31,7 +31,7 @@ Common tasks:
 - **Add a portrait:** drop `public/media/portrait.jpg` and set `portrait = '/media/portrait.jpg'`.
 - **Add results:** in `projects.ts`, e.g. `metrics: [{ value: 1200000, label: 'views', suffix: '+' }]`. They render with a count-up animation.
 - **Add testimonials:** add entries to `testimonials` in `content.ts`. The section is hidden while the list is empty.
-- **Hero centre content:** edit `src/components/HeroContent.tsx` (currently returns `null` on purpose).
+- **Hero text:** edit `hero` in `site.ts` (labels, role line, intro, button labels and links).
 
 ## Where the content came from
 
@@ -41,24 +41,46 @@ Placeholders (clearly labelled): VSL video, portrait, the two Instagram reel tit
 
 ## The liquid chrome hero
 
-`src/three/`
+The chrome shapes are cut from the hero design frame (1672 × 941) and live in `public/media/`:
+`chrome-ribbon.webp` (wraps the wordmark), `chrome-drip.webp` (falls from the top edge) and
+`chrome-wave.webp` (the wave over the rock). Their dark areas are see-through, so they sit on
+the black page exactly as in the design.
 
-- `shapes.ts` — sculpture definitions (spline control points + radius profile, authored against the reference frame). Each sculpture is anchored to a viewport corner.
-- `chromeGeometry.ts` — swept-tube geometry rebuilt on the CPU each frame (slow morphing, stretching/contraction) with analytic normals, rounded caps and no self-intersection.
-- `chromeMaterial.ts` — `MeshPhysicalMaterial` (metalness 1, low roughness, clearcoat) extended with GPU noise ripples + finite-difference normals, cursor swelling and a controlled orange rim.
-- `StudioEnvironment.tsx` — procedural studio reflections (softboxes, strips, warm back panels); baked once, then slowly rotated.
-- `LiquidChromeScene.tsx` — canvas, bloom (highlights only), ACES tone mapping, MSAA, adaptive DPR.
+- `src/components/HeroChrome.tsx` — one chrome piece: the image, drawn through the liquid shader.
+- `src/hooks/useLiquidImage.ts` — the shader: slow liquid flow, a sweeping light glint, and a
+  bulge with ripples under the cursor. Light only lands on the bright metal.
+- `src/components/Hero.css` — placement. The drip and wave are pinned to the frame edges and
+  scaled by the frame height; the ribbon is placed in the wordmark's box, so it keeps its place
+  around the letters on any screen.
 
 Performance and fallbacks:
 
-- The 3D bundle is lazy-loaded; the page and the rest of the content never wait for it.
-- `public/media/hero-fallback.jpg` (a render of the same scene) shows instantly, then cross-fades to the live canvas.
-- Lower-powered devices get lighter geometry and no MSAA. If frame rate stays poor, or WebGL is missing, or Data Saver is on, the static still is used.
-- The render loop pauses when the hero is off-screen or the tab is hidden.
-- `prefers-reduced-motion`: a single still 3D frame, no smooth scrolling, no reveal animations.
-- Testing: `?chrome=high|low|static` forces a tier, `?nofallback` disables the automatic fallback.
+- The plain images show from the first frame; the WebGL effect replaces them once the intro
+  wordmark holds still, so it never stutters the intro.
+- Without WebGL, or with `prefers-reduced-motion`, the plain images stay (no motion).
+- Each effect pauses while it is off screen or the tab is hidden.
 
-To re-render the fallback still after changing the sculptures, screenshot the hero (with the nav hidden) at 1920×1080 and save it over `public/media/hero-fallback.jpg`.
+## The impact reel
+
+The edit reel from the original portfolio's "Designed to make an impact" section, as a
+full-width background video right after the process (`src/components/ImpactReel.tsx`). The
+video is `public/media/impact-reel.mp4` (re-encoded to 720p, no audio, about 7.7 MB) with
+`impact-reel-poster.jpg` as its first frame. It loads and plays only while on screen, has a
+pause button, and does not start by itself with `prefers-reduced-motion`.
+
+## The travelling chrome object
+
+From the second section to the end, a small chrome object follows the page and becomes a new
+shape in each section (`src/components/ScrollMorph.tsx`, shaders in `src/lib/morphShader.ts`).
+It is ray-marched from distance functions in a single small WebGL canvas, with no 3D library.
+
+- Shapes and where they rest are listed in `SEQUENCE` in `ScrollMorph.tsx`, by section id;
+  sections missing from the page are skipped, and tall sections can have two stops.
+- It morphs as a section boundary passes the middle of the screen, shrinking as it crosses
+  between the left and right edges, and turns half a revolution per section. It also flows
+  slowly, jiggles on fast scrolling and leans toward the cursor.
+- It starts after the intro, never takes pointer events, only changes on scroll with
+  `prefers-reduced-motion`, and does not appear without WebGL.
 
 ## Deployment
 
@@ -76,13 +98,13 @@ No backend or environment variables are needed.
 ```
 src/
   animation/reveal.ts        scroll reveals, parallax, chrome wipe, number formatting
-  components/                Navigation, Hero, HeroContent, GrainOverlay, VideoIntroduction,
-                             TrustedBy, ContentWins, SelectedWork, Expertise, EditingProcess,
-                             About, Testimonials, ContactCTA, Footer
+  components/                Navigation, Hero, HeroContent, HeroChrome, GrainOverlay, VideoIntroduction,
+                             EditingProcess, ImpactReel, TrustedBy, ContentWins, SelectedWork,
+                             Expertise, About, Testimonials, ContactCTA, Footer, ScrollMorph
   components/ui/             MagneticButton, RevealText, CountUp, ChromeBlob, VideoModal, Eyebrow
   config/                    all editable content
-  hooks/                     Lenis, reduced motion, device tier
-  three/                     liquid chrome scene
+  hooks/                     Lenis, reduced motion, liquid image shader
+  lib/                       intro hand-off, ray-marching shaders for ScrollMorph
   styles/base.css            design tokens & shared styles
 ```
 # AyyBee-Portfolio

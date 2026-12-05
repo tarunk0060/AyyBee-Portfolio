@@ -1,107 +1,75 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { getDeviceTier, type DeviceTier } from '../hooks/useDeviceTier';
-import { useReducedMotion } from '../hooks/useReducedMotion';
-import { HERO_PREPARE_EVENT, isIntroActive, signalHeroReady, whenHeroPrepare } from '../lib/intro';
-import { prefetchChrome } from '../three/chromeWorkerClient';
+import { useEffect, useRef, useState } from 'react';
+import { hero } from '../config/site';
+import { isIntroActive, signalHeroReady, whenHeroPrepare, whenIntroDone } from '../lib/intro';
+import { ChromePiece } from './HeroChrome';
 import { HeroContent } from './HeroContent';
-import { HeroFigure } from './HeroFigure';
 import './Hero.css';
 
-const LiquidChromeScene = lazy(() => import('../three/LiquidChromeScene'));
-
 /**
- * Full-viewport hero. Only the two liquid chrome sculptures + grain live here;
- * the centre is intentionally empty and reserved for <HeroContent />.
- *
- * A pre-rendered still of the same scene (/media/hero-fallback.jpg) shows instantly,
- * stays as the fallback without WebGL / on very weak devices, and cross-fades to the
- * live canvas once it has rendered.
+ * Full-viewport hero, built from the design frame: the liquid chrome (cut from the design, see
+ * HeroChrome), the centred wordmark block (<HeroContent />, which also carries the ribbon that
+ * wraps the wordmark), and the small labels in the top corners.
+ * The text enters once the intro wordmark has landed.
  */
 export function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
-  // A quick tier first (no test WebGL context while the intro plays); the full check runs
-  // once the intro wordmark holds still, just before the live scene mounts.
-  const [tier, setTier] = useState<DeviceTier>(() => getDeviceTier({ probe: !isIntroActive() }));
-  const reducedMotion = useReducedMotion();
-  const [ready, setReady] = useState(false);
-  const [inView, setInView] = useState(true);
-  const [docVisible, setDocVisible] = useState(true);
-  // While AYY and BEE merge, the live scene is not mounted at all (no three.js parsing, WebGL
-  // context or shader compiling). It mounts while the merged wordmark holds still (hidden behind
-  // the loader), so the page is revealed with the chrome already moving.
-  const [introActive, setIntroActive] = useState(isIntroActive);
+  const [entered, setEntered] = useState(false);
+
   useEffect(() => {
     let alive = true;
-    void whenHeroPrepare().then(() => {
-      if (!alive) return;
-      setTier((t) => (t === 'none' ? t : getDeviceTier()));
-      setIntroActive(false);
-    });
+    void whenIntroDone().then(() => alive && setEntered(true));
     return () => {
       alive = false;
     };
   }, []);
-  // Without a live scene the still is final: tell the loader straight away.
-  useEffect(() => {
-    if (tier !== 'none') return;
-    if (isIntroActive()) window.addEventListener(HERO_PREPARE_EVENT, signalHeroReady, { once: true });
-    else signalHeroReady();
-    return () => window.removeEventListener(HERO_PREPARE_EVENT, signalHeroReady);
-  }, [tier]);
 
-  // Meanwhile the heavy mesh and environment builds run in a Web Worker, off the main thread,
-  // so the scene is ready as soon as the intro hands over.
+  // The loader holds the merged wordmark until the hero is ready: here that is once the chrome
+  // images are decoded (the liquid canvases start right after, at the same moment).
   useEffect(() => {
-    if (tier === 'none') return;
-    prefetchChrome(tier === 'high' ? 'high' : 'low', ['top-left', 'bottom-right']);
-  }, [tier]);
-
-  // Pause the render loop when the hero is off-screen or the tab is hidden.
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0 });
-    io.observe(el);
-    const onVis = () => setDocVisible(document.visibilityState === 'visible');
-    document.addEventListener('visibilitychange', onVis);
+    let alive = true;
+    const ready = () => {
+      const imgs = [...(sectionRef.current?.querySelectorAll<HTMLImageElement>('img.hero-chrome__img') ?? [])];
+      void Promise.all(imgs.map((img) => img.decode().catch(() => undefined))).then(() => {
+        if (alive) requestAnimationFrame(() => requestAnimationFrame(signalHeroReady));
+      });
+    };
+    if (isIntroActive()) void whenHeroPrepare().then(ready);
+    else ready();
     return () => {
-      io.disconnect();
-      document.removeEventListener('visibilitychange', onVis);
+      alive = false;
     };
   }, []);
 
-  const live = tier !== 'none';
-
   return (
-    <section ref={sectionRef} className="hero" id="top" aria-label="AyyBee — introduction">
-      <div className={`hero__still ${ready ? 'is-hidden' : ''}`} aria-hidden />
-      {live && !introActive && (
-        <div className={`hero__canvas ${ready ? 'is-ready' : ''}`} aria-hidden>
-          <Suspense fallback={null}>
-            <LiquidChromeScene
-              quality={tier === 'high' ? 'high' : 'low'}
-              reducedMotion={reducedMotion}
-              paused={!inView || !docVisible}
-              onReady={() => {
-                setReady(true);
-                signalHeroReady();
-              }}
-              onFallback={() => {
-                // `?nofallback` keeps the live scene for testing on slow machines.
-                if (new URLSearchParams(window.location.search).has('nofallback')) return;
-                setReady(false);
-                setTier('none');
-                signalHeroReady();
-              }}
-            />
-          </Suspense>
-        </div>
-      )}
-      <HeroFigure hostRef={sectionRef} />
+    <section
+      ref={sectionRef}
+      className={`hero ${entered ? 'is-in' : ''}`}
+      id="top"
+      aria-label={`${hero.role} — introduction`}
+    >
+      {/* Chrome pinned to the frame edges: the drip from the top, the wave over the rock. */}
+      <ChromePiece src="/media/chrome-drip.webp" className="hero-chrome--drip" liquid={{ idle: 2, radius: 0.08, sheen: 0.5 }} />
+      <ChromePiece src="/media/chrome-wave.webp" className="hero-chrome--wave" liquid={{ idle: 3, radius: 0.03, sheen: 0.55 }} />
       <div className="hero__vignette" aria-hidden />
+
       <div className="hero__content">
         <HeroContent />
       </div>
+
+      {/* Corner labels. */}
+      <p className="hero-label hero-label--tl">
+        <span>
+          {hero.eyebrow.map((w) => (
+            <span key={w}>{w}</span>
+          ))}
+        </span>
+        <i className="hero-label__rule" aria-hidden />
+      </p>
+      <p className="hero-label hero-label--tr">
+        {hero.established.map((w) => (
+          <span key={w}>{w}</span>
+        ))}
+      </p>
     </section>
   );
 }

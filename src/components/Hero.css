@@ -1,56 +1,77 @@
+/*
+ * Hero. Measurements come from the 1672 × 941 reference and scale with one unit:
+ * --u = 1% of the hero width, capped by its height (16:9), so the composition keeps its
+ * proportions on any desktop shape. Narrow screens get their own rules at the bottom.
+ */
 .hero {
   position: relative;
   height: 100vh;
   height: 100svh;
   min-height: 560px;
   overflow: hidden;
-  background: var(--bg);
-  /* Lets the still size itself from the hero box (cqw / cqh), exactly like the 3D layout. */
+  background: #000;
+  color: #f2f2f2;
+  /* Lets children size themselves from the hero box (cqw / cqh). */
   container-type: size;
 }
-
-.hero__still,
-.hero__canvas {
-  position: absolute;
-  inset: 0;
+.hero > * {
+  --u: min(1cqw, 1.778cqh);
+  --edge: max(20px, 4.4cqw);
+  --edge-r: max(20px, 6.2cqw);
 }
 
-/* The still is the live scene's first frame, one transparent piece per sculpture. Like the live
-   scene, each is pinned to its corner and scaled by the same unit as the 3D layout in
-   src/three/ChromeMesh.tsx (min(height, width / 1.78), with its narrow-screen rules), so on any
-   screen shape the still lines up with the live chrome and the hand-over is invisible.
-   Re-capture both pieces whenever src/three/shapes.ts changes. */
-.hero__still {
-  --unit: min(100cqh, 100cqw / 1.78);
-  background:
-    url('/media/hero-still-top-left.webp') left top / auto calc(var(--unit) * 0.8181) no-repeat,
-    url('/media/hero-still-bottom-right.webp') right bottom / auto calc(var(--unit) * 0.4585) no-repeat,
-    #000000;
-  transition: opacity 0.5s var(--ease-out);
+/* ---------- Chrome (cut from the design frame, drawn through the liquid shader) ---------- */
+
+.hero-chrome {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}
+.hero-chrome__img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  user-select: none;
+}
+
+/* The drip and the wave leave through the frame edges, so they are pinned to the edges and
+   scaled by the frame height (capped at 16:9), like the design. Sizes are design-frame pixels
+   of 1672 × 941. */
+.hero-chrome--drip,
+.hero-chrome--wave {
+  --unit: min(100cqh, 100cqw / 1.777);
 }
 @media (max-width: 1023px) and (max-aspect-ratio: 6/5) {
-  .hero__still {
+  .hero-chrome--drip,
+  .hero-chrome--wave {
     --unit: 85cqw;
   }
 }
 @media (max-width: 1023px) and (max-aspect-ratio: 4/5) {
-  .hero__still {
+  .hero-chrome--drip,
+  .hero-chrome--wave {
     --unit: 130cqw;
   }
 }
-.hero__still.is-hidden {
-  opacity: 0;
+.hero-chrome--drip {
+  left: calc(var(--unit) * 341 / 941);
+  top: 0;
+  width: calc(var(--unit) * 129 / 941);
+}
+.hero-chrome--wave {
+  right: 0;
+  bottom: 0;
+  width: calc(var(--unit) * 1052 / 941);
 }
 
-.hero__canvas {
-  opacity: 0;
-  transition: opacity 0.5s var(--ease-out);
-}
-.hero__canvas.is-ready {
-  opacity: 1;
-}
-.hero__canvas canvas {
-  display: block;
+/* The ribbon wraps the wordmark, so it is placed in the wordmark's box (100cqw = the letters'
+   width, 1138 design px; the letters start at x 267, y 270). The "A" stands in front of it. */
+.hero-chrome--ribbon {
+  z-index: 0;
+  left: calc((37 - 267) / 1138 * 100cqw);
+  top: calc((98 - 270) / 1138 * 100cqw);
+  width: calc(963 / 1138 * 100cqw);
 }
 
 /* A thin fade into the next section; the chrome stays bright to the frame edges. */
@@ -58,130 +79,417 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(180deg, transparent 96%, var(--bg) 100%);
+  background:
+    radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(0, 0, 0, 0.35) 100%),
+    linear-gradient(180deg, transparent 96%, var(--bg) 100%);
 }
 
-/* Reserved centre area for <HeroContent />. Empty by default. */
+/* ---------- Centre block ---------- */
+
 .hero__content {
   position: absolute;
   inset: 0;
   z-index: 2;
   display: grid;
   place-items: center;
-  padding: 120px var(--pad-x) 80px;
   pointer-events: none;
 }
 .hero__content > * {
   pointer-events: auto;
 }
 
-/* Right-hand intro: name, two-sentence line and the booking button. */
 .hero-intro {
-  justify-self: end;
-  align-self: center;
-  /* Same width as the wordmark, so the text and button centre under it. */
-  width: min(26rem, 34vw);
-  /* Sits a little further toward the centre than before. */
-  margin-right: 12vw;
-  transform: translateY(2vh);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
-  color: #f2f2f2;
+  /* The block's centre sits a little below the middle, as in the reference. The extra 0.8u
+     offsets the role's top margin, so the wordmark keeps its place and only the text below
+     it moves down. */
+  transform: translateY(calc(5cqh + var(--u) * 0.8));
 }
 .hero-intro__name {
-  margin: 0 0 1.4rem;
-  font-size: 0; /* the wordmark image is the name now */
+  margin: 0;
+  font-size: 0; /* the wordmark image is the name */
   line-height: 0;
 }
-/* The AYYBEE wordmark. The intro loader lands exactly on this box, so they hand off seamlessly. */
-.hero-intro__mark {
+
+/* The wordmark's box. The intro loader lands exactly on .hero-intro__mark. */
+.hero-intro__markbox {
+  position: relative;
   display: block;
-  /* 20% larger than the column, centred on it, so the text column itself is unchanged. */
-  width: 120%;
-  max-width: none; /* the global img rule would otherwise cap it at the column width */
-  margin: 0 -10%;
+  width: calc(var(--u) * 68);
+  container-type: inline-size;
+}
+.hero-intro__mark {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  max-width: none;
   height: auto;
   user-select: none;
 }
-.hero-intro__text {
-  margin: 0 auto 1.6em;
-  max-width: none;
-  text-wrap: balance;
-  font-size: clamp(0.95rem, 1.2vw, 1.1rem);
-  line-height: 1.5;
-  color: rgba(242, 242, 242, 0.78);
+
+/* Orbit: the SVG is the full design frame, placed so its letters' box (x 267–1405 from y 270)
+   matches this box. 100cqw = the letters' width (1138 design px). */
+.hero-orbit {
+  position: absolute;
+  left: calc(-267 / 1138 * 100cqw);
+  top: calc(-270 / 1138 * 100cqw);
+  width: calc(1674 / 1138 * 100cqw);
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
 }
-.hero-intro__cta {
-  pointer-events: auto;
-  display: inline-flex;
-  justify-content: center;
+.hero-orbit--front {
+  z-index: 2;
+}
+.hero-orbit__ring {
+  fill: none;
+  stroke: url(#hero-orbit-fade);
+  stroke-width: 1.6;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 2.4s cubic-bezier(0.65, 0, 0.35, 1) 0.2s;
+}
+.hero.is-in .hero-orbit__ring {
+  stroke-dashoffset: 0;
 }
 
-/* Chrome figure, placed where the bust sits in the reference layout. */
-.hero-figure {
-  position: absolute;
-  left: 10%;
-  top: 29%;
-  width: 31%;
-  z-index: 1;
-  pointer-events: none;
-  animation: figure-in 1.6s var(--ease-out) both;
+/* The four-point sparkle: pops in once the orbit has drawn, then twinkles. */
+.hero-star {
+  fill: #fff;
+  transform: scale(0);
+  transform-box: fill-box;
+  transform-origin: center;
 }
-.hero-figure__tilt {
-  position: relative;
-  transform-style: preserve-3d;
-  transform: perspective(1200px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
-  transition: transform 0.2s linear;
-  animation: figure-float 8s ease-in-out infinite;
+.hero-star__glow {
+  fill: rgba(255, 255, 255, 0.35);
+  filter: blur(10px);
 }
-/* The figure is zoomed 15% from its centre. Its edges are feathered into the black, so the
-   chrome never ends in a hard cut-off at the image border. */
-.hero-figure__zoom {
-  position: relative;
-  transform: scale(1.15);
-  transform-origin: 50% 50%;
-  -webkit-mask-image:
-    linear-gradient(to right, transparent, #000 12%, #000 88%, transparent),
-    linear-gradient(to bottom, #000 80%, transparent);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to right, transparent, #000 12%, #000 88%, transparent),
-    linear-gradient(to bottom, #000 80%, transparent);
-  mask-composite: intersect;
+.hero.is-in .hero-star {
+  animation:
+    star-in 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 1.5s both,
+    star-twinkle 3.6s ease-in-out 2.4s infinite;
 }
-.hero-figure__img {
+@keyframes star-in {
+  from { transform: scale(0) rotate(-90deg); }
+  to { transform: scale(1) rotate(0deg); }
+}
+@keyframes star-twinkle {
+  0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  45% { transform: scale(0.84) rotate(14deg); opacity: 0.85; }
+  55% { transform: scale(1.1) rotate(0deg); opacity: 1; }
+}
+
+.hero-intro__role {
+  margin: calc(var(--u) * 1.7) 0 0;
+  max-width: none;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: max(22px, calc(var(--u) * 3.2));
+  line-height: 1.05;
+  letter-spacing: -0.005em;
+  color: #f4f4f4;
+  white-space: nowrap;
+}
+.hero-intro__text {
+  margin: calc(var(--u) * 1.2) 0 0;
+  max-width: none;
+  font-size: max(10.5px, calc(var(--u) * 0.8));
+  font-weight: 500;
+  line-height: 1.65;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(242, 242, 242, 0.86);
+}
+.hero-intro__text > span {
   display: block;
-  width: 100%;
-  height: auto;
 }
-/* A soft light band that slowly crosses the figure. It is masked by the figure's own alpha,
-   so it only shows over the chrome. */
-.hero-figure__sheen {
+
+.hero-intro__ctas {
+  display: flex;
+  justify-content: center;
+  gap: calc(var(--u) * 2.5);
+  margin-top: calc(var(--u) * 1.85);
+}
+
+/* Entrance of the text and buttons, after the wordmark lands. */
+.hero-intro__role,
+.hero-intro__text,
+.hero-intro__ctas {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.9s var(--ease-out),
+    transform 1.1s var(--ease-out);
+}
+.hero.is-in .hero-intro__role,
+.hero.is-in .hero-intro__text,
+.hero.is-in .hero-intro__ctas {
+  opacity: 1;
+  transform: none;
+}
+.hero.is-in .hero-intro__role { transition-delay: 0.05s; }
+.hero.is-in .hero-intro__text { transition-delay: 0.2s; }
+.hero.is-in .hero-intro__ctas { transition-delay: 0.35s; }
+
+/* ---------- Buttons ---------- */
+
+.hero-btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: max(42px, calc(var(--u) * 2.75));
+  padding: 0 max(28px, calc(var(--u) * 2.5));
+  border-radius: 999px;
+  font-size: max(11px, calc(var(--u) * 0.74));
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  line-height: 1;
+  transition:
+    color 0.45s var(--ease-out),
+    box-shadow 0.45s var(--ease-out),
+    transform 0.45s var(--ease-out);
+}
+.hero-btn:hover,
+.hero-btn:focus-visible {
+  transform: translateY(-2px);
+}
+.hero-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* Label roll: the text slides up and a copy follows it in. */
+.hero-btn__label {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  line-height: 1.3;
+  /* Letter-spacing adds space after the last letter: pull it back so the label centres. */
+  margin-right: -0.22em;
+}
+.hero-btn__label > span,
+.hero-btn__label::after {
+  display: block;
+  transition: transform 0.55s var(--ease-out);
+}
+.hero-btn__label::after {
+  content: attr(data-text);
+  position: absolute;
+  left: 0;
+  top: 100%;
+}
+.hero-btn:hover .hero-btn__label > span,
+.hero-btn:hover .hero-btn__label::after,
+.hero-btn:focus-visible .hero-btn__label > span,
+.hero-btn:focus-visible .hero-btn__label::after {
+  transform: translateY(-100%);
+}
+
+/* Arrow swap: one arrow flies out to the upper right as the next arrives. */
+.hero-btn__arrow {
+  position: relative;
+  display: block;
+  width: 14px;
+  height: 14px;
+  overflow: hidden;
+  margin-left: 0.15em;
+}
+.hero-btn__arrow svg {
   position: absolute;
   inset: 0;
-  pointer-events: none;
-  -webkit-mask: url('/media/hero-figure.webp') center / 100% 100% no-repeat;
-  mask: url('/media/hero-figure.webp') center / 100% 100% no-repeat;
-  background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.22) 50%, transparent 62%);
-  background-size: 260% 100%;
-  mix-blend-mode: overlay;
-  animation: figure-sheen 7s ease-in-out infinite;
+  transition: transform 0.5s var(--ease-out);
 }
-@keyframes figure-in {
-  from { opacity: 0; transform: translateY(24px); }
-  to { opacity: 1; transform: none; }
+.hero-btn__arrow svg:last-child {
+  transform: translate(-110%, 110%);
 }
-@keyframes figure-float {
-  0%, 100% { translate: 0 0; }
-  50% { translate: 0 -10px; }
+.hero-btn:hover .hero-btn__arrow svg:first-child,
+.hero-btn:focus-visible .hero-btn__arrow svg:first-child {
+  transform: translate(110%, -110%);
 }
-@keyframes figure-sheen {
-  0% { background-position: 120% 0; }
-  55%, 100% { background-position: -60% 0; }
+.hero-btn:hover .hero-btn__arrow svg:last-child,
+.hero-btn:focus-visible .hero-btn__arrow svg:last-child {
+  transform: none;
 }
+
+/* Solid: white pill; a chrome glint sweeps across on hover. */
+.hero-btn--solid {
+  background: #f2f2f2;
+  color: #0a0a0a;
+}
+.hero-btn--solid::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.95) 48%, rgba(170, 170, 170, 0.5) 54%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.9s var(--ease-out);
+}
+.hero-btn--solid:hover,
+.hero-btn--solid:focus-visible {
+  box-shadow: 0 10px 40px -10px rgba(255, 255, 255, 0.45);
+}
+.hero-btn--solid:hover::before,
+.hero-btn--solid:focus-visible::before {
+  transform: translateX(120%);
+}
+
+/* Outline: fills with white from below on hover. */
+.hero-btn--line {
+  color: #f2f2f2;
+  box-shadow: inset 0 0 0 1px rgba(242, 242, 242, 0.62);
+}
+.hero-btn--line::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: #f2f2f2;
+  transform: translateY(102%);
+  transition: transform 0.55s var(--ease-out);
+}
+.hero-btn--line:hover,
+.hero-btn--line:focus-visible {
+  color: #0a0a0a;
+  box-shadow: inset 0 0 0 1px #f2f2f2;
+}
+.hero-btn--line:hover::before,
+.hero-btn--line:focus-visible::before {
+  transform: none;
+}
+
+/* ---------- Corner labels ---------- */
+
+.hero-label {
+  position: absolute;
+  z-index: 3;
+  margin: 0;
+  max-width: none;
+  font-size: max(10px, calc(var(--u) * 0.68));
+  font-weight: 500;
+  line-height: 1.6;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: rgba(242, 242, 242, 0.88);
+  opacity: 0;
+  transition: opacity 1s var(--ease-out) 0.5s, color 0.4s;
+}
+.hero.is-in .hero-label {
+  opacity: 1;
+}
+.hero-label span {
+  display: block;
+}
+
+/* Top left: "CREATIVE / PORTFOLIO ———" */
+.hero-label--tl {
+  left: var(--edge);
+  top: max(100px, 12.4cqh);
+  display: flex;
+  align-items: flex-end;
+  gap: calc(var(--u) * 1.4);
+  font-size: max(11px, calc(var(--u) * 0.9));
+  letter-spacing: 0.46em;
+  line-height: 1.55;
+}
+.hero-label__rule {
+  display: block;
+  width: calc(var(--u) * 3.9);
+  height: 1px;
+  margin-bottom: 0.72em;
+  background: rgba(242, 242, 242, 0.7);
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 1.2s var(--ease-out) 0.9s;
+}
+.hero.is-in .hero-label__rule {
+  transform: none;
+}
+
+/* Top right: "EST. / 2020" */
+.hero-label--tr {
+  right: var(--edge-r);
+  top: max(94px, 11.6cqh);
+  text-align: center;
+  font-size: max(10px, calc(var(--u) * 0.72));
+  letter-spacing: 0.3em;
+  margin-right: -0.3em;
+}
+
+/* ---------- Narrow screens ---------- */
+
+@media (max-width: 860px), (max-aspect-ratio: 1/1) {
+  .hero-intro {
+    transform: translateY(calc(3cqh + 1.4cqw));
+  }
+  .hero-intro__markbox {
+    width: 88cqw;
+  }
+  .hero-intro__role {
+    margin-top: 5.2cqw;
+    font-size: min(6.3cqw, 40px);
+  }
+  .hero-intro__text {
+    margin-top: 4cqw;
+    padding: 0 6cqw;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+  }
+  .hero-intro__text > span {
+    display: inline;
+  }
+  .hero-intro__ctas {
+    gap: 12px;
+    margin-top: 7cqw;
+  }
+  .hero-btn {
+    height: 44px;
+    padding: 0 22px;
+    font-size: 10.5px;
+  }
+  .hero-label--tl {
+    top: 96px;
+    font-size: 10px;
+  }
+  .hero-label__rule {
+    width: 28px;
+  }
+  .hero-label--tr {
+    top: 96px;
+    font-size: 9.5px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .hero-figure,
-  .hero-figure__tilt,
-  .hero-figure__sheen {
-    animation: none;
+  .hero-intro__role,
+  .hero-intro__text,
+  .hero-intro__ctas,
+  .hero-label {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .hero-orbit__ring {
+    stroke-dashoffset: 0;
+    transition: none;
+  }
+  .hero-star {
+    transform: none;
+    animation: none !important;
+  }
+  .hero-label__rule {
+    transform: none;
+    transition: none;
   }
 }

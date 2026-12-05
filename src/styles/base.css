@@ -12,6 +12,7 @@
 
   --font-sans: 'Satoshi', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
 
   --pad-x: clamp(20px, 5.4vw, 92px);
   --section-y: clamp(80px, 10vw, 150px);

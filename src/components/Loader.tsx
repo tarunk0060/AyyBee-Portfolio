@@ -51,7 +51,7 @@ export function Loader({ onDone }: { onDone?: () => void }) {
     const html = document.documentElement;
     const prevOverflow = html.style.overflow;
     html.style.overflow = 'hidden';
-    // Other heavy WebGL (the hero scene) waits for this flag to clear, so the intro has the GPU.
+    // The hero's liquid WebGL effects wait for this flag to clear, so the intro has the GPU.
     html.classList.add('intro-active');
 
     const reduced = prefersReducedMotion();
@@ -169,9 +169,9 @@ export function Loader({ onDone }: { onDone?: () => void }) {
       Promise.race([Promise.all([pageLoaded, introEnd]), wait(MAX_WAIT_MS)])
         .then(() => {
           if (!alive) return;
-          // The merged wordmark now holds still while the hero sets up its WebGL behind the
-          // loader; a light sweep (pure CSS, so it keeps moving even if the page is busy)
-          // plays meanwhile. The page is revealed with the chrome already moving.
+          // The merged wordmark now holds still while the hero sets up its liquid WebGL effects
+          // behind the loader; a light sweep (pure CSS, so it keeps moving even if the page is
+          // busy) plays meanwhile. The page is revealed with the chrome already moving.
           root.classList.add('is-waiting');
           signalHeroPrepare();
           return Promise.race([whenHeroReady(), wait(HERO_WAIT_MS)]);

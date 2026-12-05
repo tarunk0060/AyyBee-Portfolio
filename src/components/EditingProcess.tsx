@@ -72,10 +72,13 @@ export function EditingProcess() {
       return;
     }
     setProgress(0);
+    // The playhead reaches Final Delivery while the timeline is still in full view: it runs
+    // from the timeline entering the lower part of the screen until its bottom edge passes
+    // just above the middle (the stage descriptions are on screen below it by then).
     const st = ScrollTrigger.create({
       trigger: root,
-      start: 'top 75%',
-      end: () => `+=${Math.max(window.innerHeight * 0.9, 600)}`,
+      start: 'top 85%',
+      end: 'bottom 45%',
       scrub: 0.4,
       onUpdate: (self) => setProgress(Math.min(self.progress, 0.999)),
     });

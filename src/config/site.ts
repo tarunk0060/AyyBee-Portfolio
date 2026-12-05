@@ -44,7 +44,19 @@ export const navLinks = [
   { label: 'Work', href: '#work' },
   { label: 'About', href: '#about' },
   { label: 'Services', href: '#services' },
+  { label: 'Contact', href: '#contact' },
 ];
+
+/** Hero copy (the first screen). */
+export const hero = {
+  eyebrow: ['Creative', 'Portfolio'],
+  established: ['Est.', '2020'],
+  role: 'Video Editor & Motion Designer',
+  intro: ['Turning raw footage into cinematic, high-impact visuals', 'through editing, motion and storytelling.'],
+  availability: 'Available for projects',
+  primaryCta: { label: 'View work', href: '#work' },
+  secondaryCta: { label: 'About me', href: '#about' },
+};
 
 /**
  * Video sales letter (Section 02).

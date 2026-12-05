@@ -7,8 +7,8 @@ import { MagneticButton } from './ui/MagneticButton';
 import './ContactCTA.css';
 
 /**
- * Section 10 — closing call to action. Framed by the same liquid chrome render as the
- * hero (the pre-rendered still), so the page bookends without a second WebGL scene.
+ * Section 10 — closing call to action, framed by a liquid chrome render (a still image), so the
+ * page bookends with chrome like the hero.
  */
 export function ContactCTA() {
   const ref = useRef<HTMLElement>(null);

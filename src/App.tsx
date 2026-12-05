@@ -7,11 +7,13 @@ import { ContentWins } from './components/ContentWins';
 import { SelectedWork } from './components/SelectedWork';
 import { Expertise } from './components/Expertise';
 import { EditingProcess } from './components/EditingProcess';
+import { ImpactReel } from './components/ImpactReel';
 import { About } from './components/About';
 import { Testimonials } from './components/Testimonials';
 import { ContactCTA } from './components/ContactCTA';
 import { Footer } from './components/Footer';
 import { GrainOverlay } from './components/GrainOverlay';
+import { ScrollMorph } from './components/ScrollMorph';
 import { Loader } from './components/Loader';
 import { whenIntroDone } from './lib/intro';
 import { useLenis } from './hooks/useLenis';
@@ -40,6 +42,7 @@ export default function App() {
       <main>
         <Hero />
         <EditingProcess />
+        <ImpactReel />
         <TrustedBy />
         <ContentWins />
         <SelectedWork />
@@ -49,6 +52,7 @@ export default function App() {
         <ContactCTA />
       </main>
       <Footer />
+      <ScrollMorph />
       <GrainOverlay />
     </>
   );

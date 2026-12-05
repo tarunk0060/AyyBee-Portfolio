@@ -3,14 +3,15 @@ import { prefersReducedMotion } from './useReducedMotion';
 import { whenHeroPrepare } from '../lib/intro';
 
 /**
- * Draws an <img> through a small WebGL shader that matches the hero's liquid chrome:
- *  - a slow thick-liquid wobble that never stops, and
- *  - on hover, a soft bulge that follows the cursor with rings rippling outward,
- *    eased in and out (the same behaviour as the chrome sculptures).
+ * Draws an <img> through a small WebGL shader that makes it behave like liquid chrome:
+ *  - a slow thick-liquid wobble that never stops,
+ *  - an optional light glint sweeping across now and then, and
+ *  - on hover, a soft bulge that follows the cursor with rings rippling outward, eased in and out.
  *
  * The <canvas> takes the <img>'s place once WebGL is ready; until then, and whenever WebGL is
  * unavailable or reduced motion is on, the plain <img> stays. Setup (including creating the
  * WebGL context) waits until the intro wordmark is holding still, so it never stutters the intro.
+ * Drawing pauses while the canvas is off screen or the tab is hidden.
  */
 
 export interface LiquidImageOptions {
@@ -62,7 +63,9 @@ void main() {
   float p = vUv.x * uAspect - vUv.y * 0.6;
   float sweep = mod(uTime * 0.55, uAspect + 3.0) - 1.5;
   float band = exp(-(p - sweep) * (p - sweep) / 0.025);
-  c.rgb += uSheen * (0.32 * band + 0.18 * uHover * g) * c.a;
+  // Light only lands on the metal: near-black and see-through pixels never glow.
+  float lit = smoothstep(0.04, 0.3, dot(c.rgb, vec3(0.299, 0.587, 0.114))) * c.a;
+  c.rgb += uSheen * (0.32 * band + 0.18 * uHover * g) * lit;
   gl_FragColor = vec4(min(c.rgb, 1.0) * c.a, c.a); // premultiplied, matches the canvas
 }`;
 
@@ -87,7 +90,10 @@ export function useLiquidImage(
       let time = 0;
       let hover = 0;
       let target = 0;
+      let onScreen = true;
       const pos = { x: 0.5, y: 0.5 };
+      // Only draw while the canvas is on screen (the page has other WebGL further down).
+      const io = new IntersectionObserver(([entry]) => (onScreen = entry.isIntersecting));
 
       const onMove = (e: PointerEvent) => {
         if (coarse) return;
@@ -114,6 +120,7 @@ export function useLiquidImage(
       const dispose = () => {
         disposed = true;
         cancelAnimationFrame(raf);
+        io.disconnect();
         window.removeEventListener('pointermove', onMove);
         document.removeEventListener('mouseleave', onLeave);
         if (prog) gl.deleteProgram(prog);
@@ -175,7 +182,7 @@ export function useLiquidImage(
         if (disposed) return;
         const dt = Math.min((now - last) / 1000, 0.05);
         last = now;
-        if (!document.hidden) {
+        if (!document.hidden && onScreen) {
           time += dt;
           hover += (target - hover) * (1 - Math.exp(-dt * 3.5));
           gl.uniform2f(u.pos, pos.x, pos.y);
@@ -189,6 +196,7 @@ export function useLiquidImage(
 
       canvas.style.display = 'block';
       img.style.display = 'none';
+      io.observe(canvas);
       window.addEventListener('pointermove', onMove, { passive: true });
       document.addEventListener('mouseleave', onLeave);
       raf = requestAnimationFrame((t) => {
