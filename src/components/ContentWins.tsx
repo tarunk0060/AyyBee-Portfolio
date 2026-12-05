@@ -6,6 +6,8 @@ import { formatCompact, useSectionReveal } from '../animation/reveal';
 import { Eyebrow } from './ui/Eyebrow';
 import { RevealText } from './ui/RevealText';
 import { CountUp } from './ui/CountUp';
+import { LoopCarousel } from './ui/LoopCarousel';
+import { CAROUSEL_QUERY, useMediaQuery } from '../hooks/useMediaQuery';
 import './ContentWins.css';
 
 /** Reusable big-number stat. */
@@ -88,6 +90,7 @@ export function ResultCard({ project, index }: { project: Project; index: number
 /** Section 04 — content wins (no invented numbers: only data present on the original site). */
 export function ContentWins() {
   const ref = useRef<HTMLElement>(null);
+  const carousel = useMediaQuery(CAROUSEL_QUERY);
   useSectionReveal(ref);
 
   return (
@@ -114,11 +117,21 @@ export function ContentWins() {
           <StatFigure value={projects.length} label="Featured content wins" />
         </div>
 
-        <div className="wins__grid">
-          {projects.map((p, i) => (
-            <ResultCard key={p.id} project={p} index={i} />
-          ))}
-        </div>
+        {/* On small screens the cards drift by in a looping row instead of a long column. */}
+        {carousel ? (
+          <LoopCarousel
+            className="wins__loop"
+            items={projects}
+            label="Content wins"
+            render={(p, i) => <ResultCard project={p} index={i} />}
+          />
+        ) : (
+          <div className="wins__grid">
+            {projects.map((p, i) => (
+              <ResultCard key={p.id} project={p} index={i} />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

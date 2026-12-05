@@ -68,6 +68,14 @@ video is `public/media/impact-reel.mp4` (re-encoded to 720p, no audio, about 7.7
 `impact-reel-poster.jpg` as its first frame. It loads and plays only while on screen, has a
 pause button, and does not start by itself with `prefers-reduced-motion`.
 
+## Mobile carousels
+
+Below 900px wide, the Content wins cards and the Selected work shorts and reels become rows that
+drift slowly from left to right in a seamless loop (`src/components/ui/LoopCarousel.tsx`), so
+they take about one screen instead of several. They can be swiped (with momentum), pause while
+held, hovered or focused, and do not drift with `prefers-reduced-motion`. Wider screens keep the
+editorial grids. The breakpoint is `CAROUSEL_QUERY` in `src/hooks/useMediaQuery.ts`.
+
 ## The travelling chrome object
 
 From the second section to the end, a small chrome object follows the page and becomes a new
@@ -101,7 +109,7 @@ src/
   components/                Navigation, Hero, HeroContent, HeroChrome, GrainOverlay, VideoIntroduction,
                              EditingProcess, ImpactReel, TrustedBy, ContentWins, SelectedWork,
                              Expertise, About, Testimonials, ContactCTA, Footer, ScrollMorph
-  components/ui/             MagneticButton, RevealText, CountUp, ChromeBlob, VideoModal, Eyebrow
+  components/ui/             MagneticButton, RevealText, CountUp, ChromeBlob, VideoModal, Eyebrow, LoopCarousel
   config/                    all editable content
   hooks/                     Lenis, reduced motion, liquid image shader
   lib/                       intro hand-off, ray-marching shaders for ScrollMorph

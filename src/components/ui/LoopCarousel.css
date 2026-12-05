@@ -1,0 +1,33 @@
+/* Full-bleed row: the cards run to the screen edges, the first one lines up with the content. */
+.loop {
+  --loop-gap: 16px;
+  position: relative;
+  margin-inline: calc(-1 * var(--pad-x));
+  padding-inline: var(--pad-x);
+  overflow: hidden;
+  touch-action: pan-y; /* vertical swipes still scroll the page */
+  cursor: grab;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+}
+.loop.is-dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+.loop__track {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--loop-gap);
+  width: max-content;
+  will-change: transform;
+}
+.loop__clones {
+  display: contents;
+}
+.loop__item {
+  flex: 0 0 auto;
+}
+.loop img {
+  -webkit-user-drag: none;
+  user-select: none;
+}

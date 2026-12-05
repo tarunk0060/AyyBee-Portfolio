@@ -7,6 +7,8 @@ import { prefersReducedMotion } from '../hooks/useReducedMotion';
 import { Eyebrow } from './ui/Eyebrow';
 import { RevealText } from './ui/RevealText';
 import { VideoModal } from './ui/VideoModal';
+import { LoopCarousel } from './ui/LoopCarousel';
+import { CAROUSEL_QUERY, useMediaQuery } from '../hooks/useMediaQuery';
 import './SelectedWork.css';
 
 interface TileProps {
@@ -99,7 +101,9 @@ function ProjectTile({ project, index, onOpen }: TileProps) {
 export function SelectedWork() {
   const ref = useRef<HTMLElement>(null);
   const [active, setActive] = useState<{ project: Project; rect: DOMRect } | null>(null);
+  const carousel = useMediaQuery(CAROUSEL_QUERY);
   useSectionReveal(ref);
+  const open = (project: Project, rect: DOMRect) => setActive({ project, rect });
 
   const featured = projects.find((p) => p.featured) ?? projects[0];
   const rest = projects.filter((p) => p !== featured);
@@ -119,14 +123,24 @@ export function SelectedWork() {
         </p>
 
         <div className="work__featured">
-          <ProjectTile project={featured} index={0} onOpen={(project, rect) => setActive({ project, rect })} />
+          <ProjectTile project={featured} index={0} onOpen={open} />
         </div>
 
-        <div className="work__shorts">
-          {rest.map((p, i) => (
-            <ProjectTile key={p.id} project={p} index={i + 1} onOpen={(project, rect) => setActive({ project, rect })} />
-          ))}
-        </div>
+        {/* On small screens the shorts and reels drift by in a looping row instead of a long grid. */}
+        {carousel ? (
+          <LoopCarousel
+            className="work__loop"
+            items={rest}
+            label="More selected work"
+            render={(p, i) => <ProjectTile project={p} index={i + 1} onOpen={open} />}
+          />
+        ) : (
+          <div className="work__shorts">
+            {rest.map((p, i) => (
+              <ProjectTile key={p.id} project={p} index={i + 1} onOpen={open} />
+            ))}
+          </div>
+        )}
       </div>
 
       {active && <VideoModal project={active.project} origin={active.rect} onClose={() => setActive(null)} />}

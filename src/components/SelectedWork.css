@@ -203,3 +203,16 @@
     bottom: 12px;
   }
 }
+
+/* Small screens: the shorts and reels drift by in a looping row (ui/LoopCarousel). */
+.work__loop {
+  margin-top: clamp(48px, 12vw, 96px);
+}
+.work__loop .tile {
+  width: min(54vw, 260px);
+  margin-top: 0;
+  gap: 14px;
+}
+.work__loop .tile--reel {
+  width: min(78vw, 380px);
+}

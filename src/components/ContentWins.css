@@ -199,3 +199,34 @@
     grid-column: 1 / -1 !important;
   }
 }
+
+/* Small screens: the cards drift by in a looping row (ui/LoopCarousel). Every snapshot gets the
+   same height and keeps its own width; the text wraps to the snapshot's width. */
+.wins__loop {
+  --win-h: min(50vw, 240px);
+  margin-top: clamp(56px, 12vw, 96px);
+}
+.wins__loop .win {
+  width: min-content;
+  margin-top: 0;
+  gap: 16px;
+}
+/* The media box clips (overflow: hidden), which grid sizing would otherwise shrink to the text's
+   longest word: size it to its image explicitly, so the snapshot sets the card's width. */
+.wins__loop .win__media {
+  width: max-content;
+}
+.wins__loop .win__media img {
+  width: auto;
+  max-width: none;
+  height: var(--win-h);
+  min-height: 0;
+}
+.wins__loop .win__missing {
+  width: calc(var(--win-h) * 4 / 3);
+  height: var(--win-h);
+  aspect-ratio: auto;
+}
+.wins__loop .win__title {
+  font-size: 18px;
+}
