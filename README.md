@@ -52,7 +52,19 @@ the black page exactly as in the design.
   the hero pieces move enough to notice at a glance: `flow` (the whole shape sways in long,
   smooth swells; the image edges stay still, since the pieces carry on past the frame) and
   `swim` (reflections glide inside the metal and a light circles it). Set per piece in
-  `Hero.tsx` and `HeroContent.tsx`.
+  `Hero.tsx` and `HeroContent.tsx`. A third option, `still`, takes a mask image (white = may
+  move, black = stays still): the rock in the wave image is held perfectly still this way
+  (`public/media/chrome-wave-still.png`, no flow, glint or hover bulge on it). If the wave image
+  changes, that mask must be remade to match.
+- `src/components/OrbitFlake.tsx` — the chrome snowflake, a six-spoke star
+  (`public/media/snowflake-chrome.webp`; its size is `FLAKE_SIZE` in `src/lib/orbit.ts`).
+  It pops in where the ring closes, then rides the orbit around the wordmark like a moon,
+  passing behind the letters on the far half of the ring and in front of them on the near half.
+  Once the page scrolls past the hero, it swoops up to the ring in front of "AVAILABLE FOR
+  PROJECTS" in the nav (next to the menu button on phones), turning ice blue on the way
+  (`snowflake-ice.webp`, the same shape recoloured), and stays there. Scrolling back to the top
+  flies it back to its orbit. Timings are the constants at the top of the file; the orbit's
+  shape is in `src/lib/orbit.ts`.
 - `src/components/Hero.css` — placement. The drip and wave are pinned to the frame edges and
   scaled by the frame height; the ribbon is placed in the wordmark's box, so it keeps its place
   around the letters on any screen.

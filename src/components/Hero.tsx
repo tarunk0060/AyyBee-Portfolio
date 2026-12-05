@@ -50,7 +50,7 @@ export function Hero() {
     >
       {/* Chrome pinned to the frame edges: the drip from the top, the wave over the rock. */}
       <ChromePiece src="/media/chrome-drip.webp" className="hero-chrome--drip" liquid={{ idle: 2, flow: 1.6, swim: 0.6, radius: 0.08, sheen: 0.6 }} />
-      <ChromePiece src="/media/chrome-wave.webp" className="hero-chrome--wave" liquid={{ idle: 1.5, flow: 2.6, swim: 1.2, radius: 0.03, sheen: 0.7 }} />
+      <ChromePiece src="/media/chrome-wave.webp" className="hero-chrome--wave" liquid={{ idle: 1.5, flow: 2.6, swim: 1.2, radius: 0.03, sheen: 0.7, still: '/media/chrome-wave-still.png' }} />
       <div className="hero__vignette" aria-hidden />
 
       <div className="hero__content">

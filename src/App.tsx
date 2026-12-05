@@ -14,6 +14,7 @@ import { ContactCTA } from './components/ContactCTA';
 import { Footer } from './components/Footer';
 import { GrainOverlay } from './components/GrainOverlay';
 import { ScrollMorph } from './components/ScrollMorph';
+import { OrbitFlakeTraveller } from './components/OrbitFlake';
 import { Loader } from './components/Loader';
 import { whenIntroSettled } from './lib/intro';
 import { useLenis } from './hooks/useLenis';
@@ -54,6 +55,7 @@ export default function App() {
       </main>
       <Footer />
       <ScrollMorph />
+      <OrbitFlakeTraveller />
       <GrainOverlay />
     </>
   );

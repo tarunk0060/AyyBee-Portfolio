@@ -184,38 +184,58 @@ html.intro-active:not(.intro-landed) .hero-intro__mark {
   stroke: url(#hero-orbit-fade);
   stroke-width: 1.6;
   vector-effect: non-scaling-stroke;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  transition: stroke-dashoffset 2.4s cubic-bezier(0.65, 0, 0.35, 1) 0.7s;
+  stroke-dasharray: 1.2;
+  stroke-dashoffset: 1.2;
 }
+/* The ring draws itself from the snowflake around and back to it. Once drawn, the dash pattern is
+   dropped: with the non-scaling stroke the browser measures the dash a little short, which left
+   a break in the ring next to the snowflake. */
 .hero.is-in .hero-orbit__ring {
-  stroke-dashoffset: 0;
+  animation: orbit-draw 2.4s cubic-bezier(0.65, 0, 0.35, 1) 0.7s both;
+}
+@keyframes orbit-draw {
+  from {
+    stroke-dasharray: 1.2;
+    stroke-dashoffset: 1.2;
+  }
+  99.9% {
+    stroke-dasharray: 1.2;
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+  }
 }
 
-/* The four-point sparkle: pops in once the orbit has drawn, then twinkles. */
+/* The chrome snowflake on the orbit (components/OrbitFlake: its path, turn and breathing are set
+   there every frame). It spins in as the ring closes on it, and a small four-point glint flashes
+   at its heart now and then. */
 .hero-star {
-  fill: #fff;
   transform: scale(0);
   transform-box: fill-box;
   transform-origin: center;
 }
-.hero-star__glow {
-  fill: rgba(255, 255, 255, 0.35);
-  filter: blur(10px);
-}
 .hero.is-in .hero-star {
-  animation:
-    star-in 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 2s both,
-    star-twinkle 3.6s ease-in-out 2.9s infinite;
+  animation: star-in 1s cubic-bezier(0.34, 1.56, 0.64, 1) 2.8s both;
 }
 @keyframes star-in {
-  from { transform: scale(0) rotate(-90deg); }
+  from { transform: scale(0) rotate(-120deg); }
   to { transform: scale(1) rotate(0deg); }
 }
-@keyframes star-twinkle {
-  0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
-  45% { transform: scale(0.84) rotate(14deg); opacity: 0.85; }
-  55% { transform: scale(1.1) rotate(0deg); opacity: 1; }
+.hero-flake__glint {
+  fill: #fff;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.hero.is-in .hero-flake__glint {
+  animation: flake-glint 4.8s ease-in-out 4.4s infinite;
+}
+@keyframes flake-glint {
+  0%, 68%, 100% { opacity: 0; transform: scale(0.15) rotate(0deg); }
+  77% { opacity: 0.95; transform: scale(0.42) rotate(25deg); }
+  88% { opacity: 0; transform: scale(0.2) rotate(50deg); }
 }
 
 .hero-intro__role {
@@ -479,6 +499,10 @@ html.intro-active:not(.intro-landed) .hero-intro__mark {
   .hero-intro__markbox {
     width: 88cqw;
   }
+  /* The snowflake on the orbit: half as large again, or it would be tiny at phone scale. */
+  .hero-star-size {
+    transform: scale(1.5);
+  }
   /* On phones the ribbon sits a little higher above the letters (cqw here = the wordmark box). */
   .hero-chrome--ribbon {
     top: calc((98 - 270) / 1138 * 100cqw - 7cqw);
@@ -531,12 +555,16 @@ html.intro-active:not(.intro-landed) .hero-intro__mark {
     transition: none;
   }
   .hero-orbit__ring {
+    stroke-dasharray: none;
     stroke-dashoffset: 0;
-    transition: none;
+    animation: none !important;
   }
   .hero-star {
     transform: none;
     animation: none !important;
+  }
+  .hero-flake__glint {
+    display: none;
   }
   .hero-label__rule {
     transform: none;

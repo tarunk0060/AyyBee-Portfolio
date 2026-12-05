@@ -29,6 +29,11 @@ export interface LiquidImageOptions {
   swim?: number;
   /** An ancestor that may be rotated (CSS transform): the cursor is mapped through its turn. */
   spinRef?: RefObject<HTMLElement>;
+  /**
+   * A mask image, same framing as the picture (any size): white where the picture may move,
+   * black where it must stay perfectly still (no flow, ripple, glint or hover bulge there).
+   */
+  still?: string;
 }
 
 const VERT = `
@@ -59,8 +64,11 @@ uniform float uSheen;   // strength of the sweeping chrome highlight (0 = none)
 uniform float uFlow;    // the whole shape sways like thick liquid (0 = none)
 uniform float uSwim;    // reflections slide around inside the metal (0 = none)
 uniform vec2 uTexel;    // one texel, in uv
+uniform sampler2D uMove; // white where the picture may move, black where it stays still
+uniform float uHasMove;  // 1 when uMove is set
 
 float lum(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
+float moveAt(vec2 p) { return uHasMove > 0.5 ? texture2D(uMove, clamp(p, 0.0, 1.0)).r : 1.0; }
 
 void main() {
   vec2 d = vUv - uPos;
@@ -86,6 +94,10 @@ void main() {
                    sin(q.x * 2.9 - uTime * 0.66) + 0.5 * sin(q.x * 5.6 + q.y * 3.1 + uTime * 0.97));
   s += uFlow * 0.0065 * hold * sway * vec2(1.0 / uAspect, 1.0);
 
+  // Still parts neither move nor get pulled into the moving parts next to them.
+  float w = moveAt(vUv);
+  s = vUv + (s - vUv) * w * moveAt(s);
+
   vec4 c = texture2D(uTex, clamp(s, 0.0, 1.0));
 
   // Swimming reflections: deep inside the metal the picture slides along a smooth flow field,
@@ -96,14 +108,15 @@ void main() {
     vec2 ry = vec2(0.0, reach);
     float inner = texture2D(uTex, s + rx).a * texture2D(uTex, s - rx).a
                 * texture2D(uTex, s + ry).a * texture2D(uTex, s - ry).a;
-    inner = smoothstep(0.6, 1.0, inner) * c.a;
+    inner = smoothstep(0.6, 1.0, inner) * c.a * w;
     vec2 glide = vec2(sin(q.y * 7.0 + q.x * 2.5 + uTime * 1.05), cos(q.x * 6.0 - q.y * 3.5 + uTime * 0.85));
-    vec3 moved = texture2D(uTex, s + glide * reach * 0.85 * vec2(1.0 / uAspect, 1.0)).rgb;
-    c.rgb = mix(c.rgb, moved, inner);
+    vec2 from = s + glide * reach * 0.85 * vec2(1.0 / uAspect, 1.0);
+    vec3 moved = texture2D(uTex, from).rgb;
+    c.rgb = mix(c.rgb, moved, inner * moveAt(from));
   }
 
   // Light only lands on the metal: near-black and see-through pixels never glow.
-  float lit = smoothstep(0.04, 0.3, lum(c.rgb)) * c.a;
+  float lit = smoothstep(0.04, 0.3, lum(c.rgb)) * c.a * w;
 
   // A light that circles the piece: the image's brightness stands in for its relief, so the
   // highlight crawls over the curves as the light moves.
@@ -132,14 +145,14 @@ void main() {
 export function useLiquidImage(
   imgRef: RefObject<HTMLImageElement>,
   canvasRef: RefObject<HTMLCanvasElement>,
-  { bulge = 0.16, radius = 0.02, idle = 1, sheen = 0, flow = 0, swim = 0, spinRef }: LiquidImageOptions = {},
+  { bulge = 0.16, radius = 0.02, idle = 1, sheen = 0, flow = 0, swim = 0, spinRef, still }: LiquidImageOptions = {},
 ) {
   useEffect(() => {
     const img = imgRef.current;
     const canvas = canvasRef.current;
     if (!img || !canvas || prefersReducedMotion()) return;
 
-    const start = (): (() => void) | null => {
+    const start = (stillImg: HTMLImageElement | null): (() => void) | null => {
       const gl = canvas.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: false });
       if (!gl) return null;
 
@@ -189,6 +202,7 @@ export function useLiquidImage(
       const prog = gl.createProgram();
       const buffer = gl.createBuffer();
       const texture = gl.createTexture();
+      const moveTex = stillImg ? gl.createTexture() : null;
       const dispose = () => {
         disposed = true;
         cancelAnimationFrame(raf);
@@ -197,6 +211,7 @@ export function useLiquidImage(
         document.removeEventListener('mouseleave', onLeave);
         if (prog) gl.deleteProgram(prog);
         if (texture) gl.deleteTexture(texture);
+        if (moveTex) gl.deleteTexture(moveTex);
         if (buffer) gl.deleteBuffer(buffer);
         gl.getExtension('WEBGL_lose_context')?.loseContext();
       };
@@ -223,6 +238,19 @@ export function useLiquidImage(
         gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
 
+        if (stillImg && moveTex) {
+          gl.activeTexture(gl.TEXTURE1);
+          gl.bindTexture(gl.TEXTURE_2D, moveTex);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          // The mask is data, not colour: no colour management on it.
+          gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, stillImg);
+          gl.activeTexture(gl.TEXTURE0);
+        }
+
         canvas.width = img.naturalWidth;
         canvas.height = img.naturalHeight;
         gl.viewport(0, 0, canvas.width, canvas.height);
@@ -243,6 +271,8 @@ export function useLiquidImage(
         flow: gl.getUniformLocation(prog, 'uFlow'),
         swim: gl.getUniformLocation(prog, 'uSwim'),
         texel: gl.getUniformLocation(prog, 'uTexel'),
+        move: gl.getUniformLocation(prog, 'uMove'),
+        hasMove: gl.getUniformLocation(prog, 'uHasMove'),
         tex: gl.getUniformLocation(prog, 'uTex'),
       };
       gl.uniform1f(u.aspect, canvas.width / canvas.height);
@@ -253,6 +283,10 @@ export function useLiquidImage(
       gl.uniform1f(u.flow, flow);
       gl.uniform1f(u.swim, swim);
       gl.uniform2f(u.texel, 1 / canvas.width, 1 / canvas.height);
+      if (moveTex) {
+        gl.uniform1i(u.move, 1);
+        gl.uniform1f(u.hasMove, 1);
+      }
       gl.uniform1i(u.tex, 0);
       gl.clearColor(0, 0, 0, 0);
 
@@ -286,9 +320,16 @@ export function useLiquidImage(
 
     let stopped = false;
     let stop: (() => void) | null = null;
-    Promise.all([img.decode(), whenHeroPrepare()])
-      .then(() => {
-        if (!stopped) stop = start();
+    const loadStill = () =>
+      new Promise<HTMLImageElement>((resolve, reject) => {
+        const m = new Image();
+        m.onload = () => resolve(m);
+        m.onerror = () => reject(new Error(`still mask ${still}`));
+        m.src = still!;
+      });
+    Promise.all([img.decode(), whenHeroPrepare(), still ? loadStill() : null])
+      .then(([, , stillImg]) => {
+        if (!stopped) stop = start(stillImg);
       })
       .catch((err) => {
         // Shader or image failed: keep the plain image.
@@ -302,5 +343,5 @@ export function useLiquidImage(
       canvas.style.display = 'none';
       img.style.display = '';
     };
-  }, [imgRef, canvasRef, bulge, radius, idle, sheen, flow, swim, spinRef]);
+  }, [imgRef, canvasRef, bulge, radius, idle, sheen, flow, swim, spinRef, still]);
 }

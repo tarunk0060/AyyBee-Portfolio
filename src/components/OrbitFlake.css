@@ -1,0 +1,45 @@
+/* The snowflake while it flies to the nav and sits there (see OrbitFlake.tsx). Its position, size
+   and turn are set every frame; --ice (0 → 1) fades in the blue version and its glow. */
+.flake-traveller {
+  --ice: 0;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 101; /* just above the nav */
+  width: 100px;
+  height: 100px;
+  visibility: hidden;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+  will-change: transform;
+  transition: opacity 0.3s;
+}
+/* The same faint white halo as on the orbit, and a blue glow that comes with the colour. */
+.flake-traveller::before,
+.flake-traveller::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+.flake-traveller::before {
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.26), rgba(223, 232, 255, 0.09) 45%, transparent);
+  opacity: calc(1 - var(--ice));
+}
+.flake-traveller::after {
+  inset: -30%;
+  background: radial-gradient(closest-side, rgba(80, 165, 255, 0.5), rgba(80, 165, 255, 0.16) 50%, transparent);
+  opacity: var(--ice);
+}
+.flake-traveller__img {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+.flake-traveller__img--ice {
+  z-index: 2;
+  opacity: var(--ice);
+}
